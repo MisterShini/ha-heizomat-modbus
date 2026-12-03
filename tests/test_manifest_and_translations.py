@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
+import re
 import struct
 import unittest
 
@@ -96,6 +97,25 @@ class TestManifestAndTranslations(unittest.TestCase):
         coord_src = (COMP_DIR / "coordinator.py").read_text(encoding="utf-8")
         self.assertIn("translation_domain=DOMAIN", coord_src)
         self.assertIn("ServiceValidationError", coord_src)
+
+    def test_no_ai_punctuation_or_emojis(self) -> None:
+        forbidden = re.compile(r"[\u2013\u2014\u2026\u00b7\U0001F300-\U0001FAFF\u2600-\u27BF]")
+        targets = [
+            REPO_ROOT / "README.md",
+            COMP_DIR / "strings.json",
+            COMP_DIR / "translations" / "de.json",
+            COMP_DIR / "translations" / "en.json",
+            COMP_DIR / "switch.py",
+            COMP_DIR / "number.py",
+            COMP_DIR / "config_flow.py",
+        ]
+        for path in targets:
+            txt = path.read_text(encoding="utf-8")
+            match = forbidden.search(txt)
+            self.assertIsNone(
+                match,
+                f"Forbidden punctuation/emoji {match.group(0)!r} found in {path.name}" if match else "",
+            )
 
 
 if __name__ == "__main__":

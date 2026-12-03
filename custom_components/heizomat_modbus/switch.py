@@ -59,11 +59,11 @@ class HeizomatWriteEnableSwitch(HeizomatEntity, SwitchEntity, RestoreEntity):
         if self.is_on:
             return {
                 "mode": "unlocked",
-                "hint": "0 °C = Automatik der Heizung; 1–95 °C = eigene Zieltemperatur",
+                "hint": "0 °C = Automatik der Heizung, 1-95 °C = eigene Zieltemperatur",
             }
         return {
             "mode": "read_only",
-            "hint": "Schreibschutz aktiv – es werden keine Werte an die Heizung gesendet",
+            "hint": "Schreibschutz aktiv. Es werden keine Werte an die Heizung gesendet.",
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:

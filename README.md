@@ -2,95 +2,91 @@
 
 [![Validation](https://github.com/RapsM/ha-heizomat-modbus/actions/workflows/validate.yaml/badge.svg)](https://github.com/RapsM/ha-heizomat-modbus/actions/workflows/validate.yaml)
 
-Verbinde deine **Heizomat Hackschnitzel- oder Biomasseheizung** mit **Heizocontrol TP20**-Steuerung direkt und **zu 100 % lokal** mit Home Assistant — ganz ohne Cloud, ohne Zusatzhardware und ohne dass du wissen musst, was „Modbus“ ist.
+Lokale Integration für **Heizomat Hackschnitzel- und Biomasseheizungen** mit **Heizocontrol TP20**-Steuerung. Alle Messwerte bleiben direkt im eigenen Netzwerk, ohne Cloud und ohne laufende Zusatzkosten.
 
-> **Sicher ab Werk:** Nach der Einrichtung arbeitet die Integration im **reinen Lesemodus**. Es werden keinerlei Einstellungen an deiner Heizung verändert, bis du die optionale Zieltemperatur-Steuerung bewusst selbst entsperrst.
-
----
-
-## Was kann diese Integration?
-
-* **Alles auf einen Blick:** Kesseltemperatur, aktuelle Leistung, Puffer-Ladezustand & einzelne Pufferfühler (1–8), Heizkreise 1–3, Warmwasser-Boiler, Außentemperatur, Saugzug-/Luftgebläse, Einschubzeiten sowie optional Solar & Partikelabscheider.
-* **Klartext-Störungsmeldungen statt Kryptischer Codes:** Alle Fehler-, Tür-, Bunker-, Fühler- und Gebläsemeldungen werden automatisch in verständlichen deutschen Klartext übersetzt (z. B. *„Kesseltür offen“*, *„Hackschnitzelbunker leer“*).
-* **Saubere Sensorliste:** Nicht angeschlossene Fühler (z. B. fehlende Heizkreise oder unbelegte Pufferfühler) zeigen keinen Fantasiewert (`399,9 °C`), sondern werden direkt beim Einrichten automatisch ausgeblendet.
-* **Optional Zieltemperatur anpassen:** Mit einem eingebauten Sicherheits-Schalter kannst du bei Bedarf die gewünschte Kesseltemperatur (`1–95 °C`) über Home Assistant vorgeben oder mit `0 °C` wieder der Heizungs-Automatik überlassen.
+Nach der Einrichtung arbeitet die Integration im reinen Lesemodus. An deiner Heizung wird nichts verstellt, solange du den Schreibschutz-Schalter nicht selbst ausschaltest.
 
 ---
 
-## Unterstützte Heizungen & Voraussetzungen
+## Funktionsumfang
+
+* **Messwerte im Überblick:** Kesseltemperatur, aktuelle Leistung, Puffer-Ladezustand und einzelne Pufferfühler (1 bis 8), Heizkreise 1 bis 3, Warmwasser (Boiler), Außentemperatur, Gebläse, Einschubzeiten sowie optional Solar und Partikelabscheider.
+* **Klartext-Meldungen:** Fehler-, Tür-, Bunker-, Fühler- und Gebläsemeldungen erscheinen direkt als verständlicher Text (zum Beispiel "Kesseltür offen" oder "Hackschnitzelbunker leer") statt nur als Zahlen-Code.
+* **Aufgeräumte Sensorliste:** Nicht angeschlossene Fühler (etwa unbelegte Pufferfühler oder nicht vorhandene Heizkreise) zeigen keinen falschen Dummy-Wert von `399,9 °C` und werden beim Einrichten direkt ausgeblendet.
+* **Optionale Steuerung der Kesseltemperatur:** Über einen eigenen Sicherheits-Schalter kannst du bei Bedarf eine gewünschte Kesseltemperatur (`1-95 °C`) vorgeben oder mit `0 °C` wieder die Heizungs-Automatik übernehmen lassen.
+
+---
+
+## Unterstützte Heizungen
 
 | Komponente | Unterstützt | Hinweis |
 | :--- | :--- | :--- |
-| **Steuerung** | **Heizomat Heizocontrol TP20** | Basis: offizielle Schnittstelle *TP20 Modbus* (`PM-88-020-00044 · V02 · 02/2024`, Firmware `HZC-TP20-PLC-HZG-01-2A-02-01-01`). |
-| **Direkter Netzwerkanschluss** | Ja (Port `502`) | Heizung hängt direkt oder per Routing im Heimnetz (Standard-Werk-IP der TP20 ist `192.168.250.101`). |
-| **Heizomat Gateway (IXRouter3)** | Ja (Port `2701`) | Wird automatisch erkannt, wenn das Feld **Netzwerk-Port** auf `0` bleibt. |
-| **Home Assistant** | `2024.12.0` oder neuer | Getestet mit Home Assistant Core `2026.11`. |
+| **Steuerung** | Heizomat Heizocontrol TP20 | Offizielle Schnittstelle TP20 Modbus (`PM-88-020-00044 V02 02/2024`, Firmware `HZC-TP20-PLC-HZG-01-2A-02-01-01`). |
+| **Direkter Netzwerkanschluss** | Ja (Port `502`) | Heizung direkt oder per Routing im Heimnetz (Werk-IP der TP20 ist standardmäßig `192.168.250.101`). |
+| **Heizomat Gateway (IXRouter3)** | Ja (Port `2701`) | Wird bei Port `0` (Automatik) selbstständig erkannt. |
+| **Home Assistant** | `2024.12.0` oder neuer | Getestet unter Home Assistant Core `2026.11`. |
 
-> **Wichtig bei getrennten Heimnetzen (IoT-VLAN):** Wenn deine Heizung in einem eigenen Gäste-/IoT-Netz hängt, funktioniert die automatische Netzwerksuche technisch bedingt nicht über Netzgrenzen hinweg. In diesem Fall trägst du einfach direkt die IP-Adresse der Heizung ein — alles andere wird trotzdem automatisch erkannt.
+> **Hinweis für getrennte Netzwerke (IoT-VLAN):** Hängt die Heizung in einem eigenen Subnetz oder VLAN, funktioniert die automatische Netzsuche nicht über Netzgrenzen hinweg. Trage dann beim Einrichten direkt die IP-Adresse der Heizung ein.
 
 ---
 
-## Installation (HACS / Marketplace)
+## Installation über HACS
 
-1. Öffne in Home Assistant **HACS** → Menü oben rechts (`⋮`) → **Benutzerdefinierte Repositories**.
-2. Füge die URL `https://github.com/RapsM/ha-heizomat-modbus` als Kategorie **Integration** hinzu.
-3. Lade **Heizomat Heizung (Heizocontrol TP20)** herunter und starte Home Assistant einmal neu.
+1. In Home Assistant **HACS** öffnen und oben rechts im Menü **Benutzerdefinierte Repositories** wählen.
+2. `https://github.com/RapsM/ha-heizomat-modbus` mit der Kategorie **Integration** hinzufügen.
+3. **Heizomat Heizung (Heizocontrol TP20)** herunterladen und Home Assistant neu starten.
 
-### Einrichtung Schritt für Schritt (in 1 Minute)
+### Einrichtung
 
-1. Gehe zu **Einstellungen → Geräte & Dienste → Integration hinzufügen** und wähle **Heizomat Heizung**. *(Wird die Heizung per DHCP im selben Netz entdeckt, erscheint sie dort oft schon automatisch zur 1-Klick-Bestätigung.)*
-2. Trage im Standardfall **nur die IP-Adresse deiner Heizung** ein (z. B. aus deiner FRITZ!Box oder am Touch-Display unter *Netzwerk*).
-   * *Tipp:* Wenn die Heizung im selben Netzwerk wie Home Assistant hängt, kannst du das Feld auch **leer lassen** — Home Assistant durchsucht das Netz dann selbstständig.
-3. Klicke auf **Absenden** — fertig! Port (`502` direkt oder `2701` über IXRouter3), interne Bus-Adresse (`1`) und Abfrageintervall (`15 Sekunden`) werden automatisch passend gewählt.
+1. Unter **Einstellungen > Geräte & Dienste > Integration hinzufügen** nach **Heizomat Heizung** suchen. (Erkennt Home Assistant die Heizung per DHCP im selben Netz, erscheint sie direkt dort zur Bestätigung.)
+2. Trage die **IP-Adresse** deiner Heizung ein und bestätige mit **Absenden**.
+   * Hängt die Heizung im selben Subnetz wie Home Assistant, kannst du das Feld auch leer lassen, um automatisch danach zu suchen.
+   * Port (`502` direkt oder `2701` über IXRouter3), Geräte-ID (`1`) und Abfrageintervall (`15 Sekunden`) passen im Standardfall automatisch.
 
 <details>
-<summary>Was bedeuten die „Erweiterten Einstellungen“? (Nur bei Sonderfällen nötig)</summary>
+<summary>Erweiterte Einstellungen (nur für Sonderfälle)</summary>
 
-| Feld | Standard | Verständliche Bedeutung |
+| Feld | Standard | Bedeutung |
 | :--- | :---: | :--- |
-| **Anzeigename** | `Heizomat` | Frei wählbarer Gerätename (praktisch, wenn du zwei Kessel besitzt). |
+| **Anzeigename** | `Heizomat` | Frei wählbarer Name für Gerät und Sensoren. |
 | **Netzwerk-Port** | `0` (Auto) | `0` prüft automatisch Port `502` (Direkt) und `2701` (IXRouter3-Gateway). |
-| **Geräte-ID am Bus (Slave)** | `1` | Interne Adressnummer der Kesselsteuerung. Bei Heizomat immer `1` (muss nur geändert werden, wenn mehrere Geräte am selben Umsetzer hängen). |
-| **Aktualisierung (Sekunden)** | `15` | Wie oft Home Assistant frische Werte abholt (die Heizung erneuert ihre Werte intern alle 2 Sekunden). |
+| **Geräte-ID am Bus (Slave)** | `1` | Interne Bus-Adresse der Steuerung. Bei Heizomat immer `1`, außer mehrere Kessel teilen sich einen gemeinsamen Umsetzer. |
+| **Abfrageintervall (Sekunden)** | `15` | Abstand zwischen zwei Abfragen. Die Steuerung erneuert ihre Werte intern alle 2 Sekunden. |
 
 </details>
 
 ---
 
-## Kesseltemperatur optional steuern (Schalter & Sicherheit)
+## Kesseltemperatur optional steuern (Sicherheit & Schalter)
 
-Auf der Geräteseite deiner Heizung findest du zwei Steuer-Entitäten:
+Auf der Geräteseite stehen zwei Steuer-Entitäten bereit:
 
-1. **`switch` – „Zieltemperatur-Steuerung freigeben“** *(ab Werk **AUS**)*
-   * Solange dieser Schalter **AUS** ist, ist die Heizung komplett schreibgeschützt (`Wunsch-Kesseltemperatur` ist gesperrt/`nicht verfügbar`). Ein versehentliches Verstellen im Dashboard oder durch Sprachbefehle ist unmöglich.
-   * Erst wenn du diesen Schalter **EIN**schaltest, wird die Solltemperatur-Vorgabe freigegeben — ganz ohne Neustart der Integration.
-2. **`number` – „Wunsch-Kesseltemperatur (0 °C = Automatik)“** (`0–95 °C`)
-   * **`0 °C`**: Schaltet die externe Vorgabe über das Netzwerk ab — deine Heizung regelt wieder komplett nach ihrem normalen Zeit-/Heizprogramm.
-   * **`1–95 °C`**: Gibt der Heizung eine eigene Zieltemperatur vor (begrenzt durch die an der Steuerung eingestellte Maximaltemperatur).
+1. **Schalter "Zieltemperatur-Steuerung freigeben"** (Standard: **AUS**)
+   * Solange dieser Schalter auf **AUS** steht, ist die Heizung schreibgeschützt. Die Eingabe für die Zieltemperatur ist dann gesperrt ("nicht verfügbar"), sodass nichts versehentlich verstellt werden kann.
+   * Nach dem Einschalten auf **EIN** wird das Temperaturfeld sofort freigegeben, ohne dass die Integration neu geladen werden muss.
+2. **Zahl "Wunsch-Kesseltemperatur (0 °C = Automatik)"** (`0-95 °C`)
+   * **`0 °C`**: Deaktiviert die externe Vorgabe. Die Heizung regelt wieder komplett selbstständig nach ihrem internen Programm.
+   * **`1-95 °C`**: Gibt eine eigene Zieltemperatur vor (begrenzt auf das in der Heizung hinterlegte Maximum).
 
-### Gut zu wissen: Prioritäten & Neustart-Verhalten
-* **Was nach einem Stromausfall / Neustart der Heizung passiert:** Aus Sicherheitsgründen speichert die TP20-Steuerung eine per Netzwerk gesetzte Wunsch-Temperatur nicht dauerhaft und fällt nach einem Neustart auf `0` (Automatik) zurück. Wenn du möchtest, dass Home Assistant deinen Wunschwert danach automatisch wiederherstellt, setze unter **Konfigurieren (Optionen)** den Haken **„Eigene Zieltemperatur nach Heizungs-Neustart beibehalten“**.
-* **Was an der Heizung selbst immer Vorrang hat:** Ein angeschlossenes **externes 0–10 V-Signal** sowie die **Kaminkehrer-Funktion** überschreiben die Netzwerkvorgabe jederzeit.
+### Verhalten bei Neustart & Vorrangregeln der Heizung
+* **Nach einem Neustart oder Stromausfall:** Die TP20-Steuerung speichert extern gesetzte Zieltemperaturen nicht dauerhaft und setzt den Wert beim Neustart auf `0` (Automatik) zurück. Wenn du unter **Konfigurieren (Optionen)** den Punkt **Zieltemperatur nach Neustart der Heizung beibehalten** aktivierst, sendet Home Assistant deine letzte Wunschtemperatur automatisch neu, solange der Freigabe-Schalter eingeschaltet ist.
+* **Vorrang an der Anlage:** Ein angeschlossenes externes `0-10 V`-Steuersignal sowie die Kaminkehrer-Funktion haben an der Heizung immer Vorrang und überschreiben Vorgaben aus Home Assistant.
 
 ---
 
-## Übersicht der wichtigsten Entitäten
+## Wichtige Entitäten im Überblick
 
-### Sensoren & Zustände
 * **Kessel & Verbrennung:** Kesseltemperatur, Aktive Kessel-Solltemperatur, Kesselleistung (`%`), Betriebsart, Betriebszustand, Abgastemperatur, Rücklauftemperatur / Rücklauf (Mischer), Restsauerstoff (`% O₂`), Unterdruck (`Pa`), Kesselkreispumpe (`%`), Gebläse (`Primär 1/2`, `Sekundär 1`, `Saugzug 1/2`), Einschub Laufzeit & Pause (`s`).
-* **Puffer, Heizkreise & Warmwasser:** Puffer-Ladezustand (`%`), Puffer-Betriebsart & Zustand (*Lädt* / *Entlädt*), Puffertemperaturen `1–8` (nur angeschlossene Fühler standardmäßig aktiv), Außentemperatur (aktuell & Ø), Heizkreis `1–3` Vorlauf, Warmwasser (Boiler).
-* **Solar & Partikelabscheider (automatisch aktiv, falls verbaut):** Solar Kollektor, Speicher, Vor-/Rücklauf; Partikelabscheider Betriebsart, Soll-/Ist-Spannung (`kV`), Strom (`mA`).
-* **Diagnose & Meldungen:** *Aktive Fehler*, *Aktive Störungen*, *Aktive Warnungen*, *Aktive Gebläse-Warnungen* sowie *Anzahl Pufferfühler* und *Betriebszustand Code*.
-
-### Binärsensoren (Ja/Nein)
-* **Störung / Alarm** *(Hauptalarm mit Klartext-Attribut `active_messages`)*, **Kesseltür offen**, **Hackschnitzelbunker leer**, **Brenner läuft**, **Puffer wird geladen**, plus getrennte Diagnose-Sensoren für Fehler, Tür-/Zugstörungen, Warnungen und Gebläsewarnungen.
+* **Puffer, Heizkreise & Warmwasser:** Puffer-Ladezustand (`%`), Puffer Betriebsart & Zustand (Lädt / Entlädt), Puffertemperaturen `1-8`, Außentemperatur (aktuell und Mittelwert), Heizkreis `1-3` Vorlauf, Warmwasser (Boiler).
+* **Solar & Partikelabscheider (falls angeschlossen):** Solar Kollektor, Speicher, Vor- und Rücklauf; Partikelabscheider Betriebsart, Soll-/Ist-Spannung (`kV`), Strom (`mA`).
+* **Diagnose & Meldungen:** Störung / Alarm (Haupt-Binärsensor mit Liste `active_messages`), Kesseltür offen, Hackschnitzelbunker leer, Brenner läuft, Puffer wird geladen sowie *Aktive Fehler*, *Aktive Störungen*, *Aktive Warnungen* und *Aktive Gebläse-Warnungen*.
 
 ---
 
 ## Praxis-Beispiele für Automationen
 
-### 1. Push-Warnung nur bei echtem Heizungsausfall (> 30 Minuten)
-Vermeidet Fehlalarme beim kurzen Nachlegen oder Entaschen (wenn die Kesseltür nur kurz geöffnet wird):
+### 1. Push-Nachricht erst bei echtem Ausfall (über 30 Minuten)
+Verhindert Meldungen beim kurzen Öffnen der Tür zum Nachlegen oder Entaschen:
 
 ```yaml
 alias: "Heizomat: Alarm bei Ausfall länger als 30 Minuten"
@@ -113,7 +109,7 @@ actions:
         Meldungen: {{ (state_attr('binary_sensor.heizomat_storung_problem', 'active_messages') or []) | join(', ') }}.
 ```
 
-### 2. Hinweis „Hackschnitzelbunker leer“
+### 2. Hinweis wenn der Hackschnitzelbunker leer ist
 ```yaml
 alias: "Heizomat: Bunker leer melden"
 mode: single
@@ -131,21 +127,21 @@ actions:
 
 ---
 
-## Fehlerbehebung & Bekannte Grenzen
+## Fehlerbehebung & Entfernen
 
-* **„Keine Heizomat Heizung bei der Suche gefunden“:** Stehen Home Assistant und die Heizung in verschiedenen Netzen/VLANs? Trage dann direkt die IP-Adresse der Heizung ein (bei Firewall-Regeln muss Home Assistant auf TCP-Port `502` bzw. `2701` zugreifen dürfen).
-* **Einige Sensoren (z. B. Puffer 4–8, Heizkreis 2–3, Solar) sind deaktiviert:** Das ist normal. Die TP20 meldet nicht angeschlossene Temperaturfühler mit dem internen Dummy-Wert `399,9 °C`. Diese Integration erkennt das automatisch, zeigt keine falschen `399,9 °C` an und legt ungenutzte Fühler deaktiviert ab. Sobald du später einen Fühler nachrüstest, kannst du ihn in Home Assistant unter *Entitäten* jederzeit aktivieren.
-* **Integration entfernen:** Unter *Einstellungen → Geräte & Dienste → Heizomat Heizung → ⋮ → Löschen* entfernen. Alle zugehörigen Entitäten und das Gerät werden sauber entfernt.
+* **Keine Heizung bei der automatischen Suche gefunden:** Befinden sich Home Assistant und die Heizung in getrennten Netzen (VLANs), trage die IP-Adresse direkt ein und prüfe in deiner Firewall, ob Home Assistant auf TCP-Port `502` (bzw. `2701`) zugreifen darf.
+* **Einzelne Fühler sind deaktiviert (z. B. Puffer 4-8 oder Heizkreis 2-3):** Nicht belegte Eingänge melden intern den Platzhalterwert `399,9 °C`. Diese werden beim Start ausgeblendet, damit keine falschen Werte in Verläufen landen. Wird ein Fühler später nachgerüstet, kannst du die Entität in Home Assistant jederzeit wieder aktivieren.
+* **Integration entfernen:** Unter **Einstellungen > Geräte & Dienste > Heizomat Heizung** über das Drei-Punkte-Menü löschen. Gerät und Entitäten werden dabei komplett entfernt.
 
 ---
 
 <details>
-<summary>Technischer Anhang (für Entwickler & Modbus-Details)</summary>
+<summary>Technischer Anhang (Modbus-Details & Tests)</summary>
 
-* **Protokoll:** Pure-`asyncio` Modbus-TCP-Client ohne externe `pymodbus`-Abhängigkeit (`FC 03` Read Holding Registers, optional `FC 06` Write Single Register auf `00041`).
-* **Auto-Probing:** Optionale Register ohne Hardware-Bestückung (z. B. `00029` Rauchgasgebläse 2 oder `00034` auf kleineren Anlagen) werden beim ersten Poll über Modbus Exception `0x02` erkannt und anschließend sauber übersprungen.
-* **TP20-Fingerprint:** Bei der Auto-Suche prüft die Integration schreibgeschützt `r8–11`, `r40–41`, `r51`, `r211` sowie die typische Registerlücke `r18` (`EXC 0x02`), um andere Modbus-Geräte (z. B. Wallboxen oder Wechselrichter) sicher auszuschließen.
-* **Tests & Live-Diagnose (100 % rein lesend):**
+* **Protokoll:** Eingebauter `asyncio` Modbus-TCP-Client ohne externe `pymodbus`-Abhängigkeit (`FC 03` Read Holding Registers, optional `FC 06` Write Single Register auf `00041`).
+* **Auto-Probing:** Nicht vorhandene Register (z. B. `00029` Rauchgasgebläse 2 oder `00034` auf kleineren Anlagen) werden über Exception `0x02` erkannt und dauerhaft übersprungen.
+* **Fingerprint-Prüfung:** Beim Suchen prüft die Integration schreibgeschützt `r8-11`, `r40-41`, `r51`, `r211` und die TP20-Lücke `r18` (`EXC 0x02`), sodass fremde Modbus-Geräte (wie Wallboxen oder Wechselrichter) nicht fälschlich erkannt werden.
+* **Tests & Live-Abgleich (rein lesend):**
   ```bash
   python -m unittest discover -s tests -v
   python scripts/verify_live.py --host 192.168.20.56 --port 502 --slave 1

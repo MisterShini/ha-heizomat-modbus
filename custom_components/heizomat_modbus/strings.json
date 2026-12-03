@@ -3,70 +3,70 @@
     "step": {
       "user": {
         "title": "Connect Heizomat boiler",
-        "description": "Connect your Heizomat woodchip/biomass boiler (Heizocontrol TP20) locally without any cloud service. It starts safely in read-only mode. Only the IP address is normally needed — leave it blank to scan your local network automatically.",
+        "description": "Local connection to your Heizomat Heizocontrol TP20 boiler without cloud access. Starts safely in read-only mode. Enter the boiler IP address or leave it empty to search the local network automatically.",
         "data": {
           "host": "Boiler IP address (optional)"
         },
         "data_description": {
-          "host": "Find the IP in your router (e.g. FRITZ!Box) or on the boiler touch panel under Network. Leave empty to search the local network automatically."
+          "host": "IP address of the boiler or Heizomat gateway. Leave empty to search the local network automatically."
         },
         "sections": {
           "advanced": {
-            "name": "Advanced settings (only needed for special setups)",
-            "description": "For a standard Heizomat boiler, you can leave all defaults unchanged.",
+            "name": "Advanced settings (rarely needed)",
+            "description": "For standard Heizomat setups you can keep all default values.",
             "data": {
-              "name": "Display name in Home Assistant",
-              "port": "Network port (0 = automatic)",
-              "slave": "Boiler bus ID (standard: 1)",
+              "name": "Display name",
+              "port": "Network port (0 = auto)",
+              "slave": "Device bus ID (default: 1)",
               "scan_interval": "Refresh interval (seconds)"
             },
             "data_description": {
-              "name": "Name shown for the heating device and its sensors.",
-              "port": "0 automatically checks direct connection (502) and the Heizomat IXRouter3 gateway (2701).",
-              "slave": "Internal controller address (1–247). Always 1 on Heizomat boilers unless multiple boilers share one converter.",
-              "scan_interval": "How often Home Assistant reads fresh temperatures and status values (minimum 2 s, default 15 s)."
+              "name": "Name shown for the heating device and its sensors in Home Assistant.",
+              "port": "0 checks both direct connection (502) and the Heizomat IXRouter3 gateway (2701) automatically.",
+              "slave": "Internal controller ID (1-247). Keep 1 unless multiple boilers share the same converter.",
+              "scan_interval": "How often fresh values are read from the boiler (2-300 s, default 15 s)."
             }
           }
         }
       },
       "pick_device": {
         "title": "Heizomat boilers found",
-        "description": "Choose the discovered boiler controller to add safely in read-only mode.",
+        "description": "Select the discovered boiler controller to add it safely in read-only mode.",
         "data": {
           "selected_device": "Discovered boiler"
         },
         "data_description": {
-          "selected_device": "Detected IP address, connection type, and live boiler temperature."
+          "selected_device": "Detected IP address, connection type, and current boiler temperature."
         }
       },
       "dhcp_confirm": {
         "title": "Heizomat boiler discovered",
-        "description": "A Heizomat heating controller was discovered at `{host}:{port}` (current boiler temperature: {boiler_temp} °C). Add it safely in read-only mode? No values on your boiler will be changed."
+        "description": "A Heizomat heating controller was discovered at `{host}:{port}` (boiler temperature: {boiler_temp} °C). Add it safely in read-only mode? No values on the boiler will be changed."
       },
       "reconfigure": {
         "title": "Update Heizomat connection",
-        "description": "Change the network address of your heating controller if its IP changed in your router.",
+        "description": "Update the network address of your heating controller.",
         "data": {
           "host": "Boiler IP address",
-          "port": "Network port (0 = automatic)",
-          "slave": "Boiler bus ID (standard: 1)"
+          "port": "Network port (0 = auto)",
+          "slave": "Device bus ID (default: 1)"
         },
         "data_description": {
           "host": "New IP address or hostname of the boiler or IXRouter3 gateway.",
-          "port": "Leave 0 for automatic detection (502 or 2701).",
-          "slave": "Always 1 for standard Heizomat TP20 boilers."
+          "port": "Leave 0 for automatic port detection (502 or 2701).",
+          "slave": "Keep 1 for standard Heizomat TP20 boilers."
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not reach a Heizomat TP20 boiler at this address. Please check the IP address and ensure Home Assistant is allowed to access the boiler's network.",
-      "no_devices_found": "No Heizomat boiler found in the local network scan. If your boiler lives in a separate IoT network/VLAN, enter its IP address directly above.",
+      "cannot_connect": "Could not reach a Heizomat TP20 boiler at this address. Check the IP address and ensure Home Assistant can access that network.",
+      "no_devices_found": "No Heizomat boiler found on the local network. If your boiler is in a separate network or VLAN, enter its IP address above.",
       "unknown": "An unexpected error occurred."
     },
     "abort": {
       "already_configured": "This Heizomat boiler is already connected.",
-      "not_heizomat": "The found network device is not a Heizomat Heizocontrol TP20 controller.",
-      "unique_id_mismatch": "The new address points to a different device ID than originally configured.",
+      "not_heizomat": "The discovered network device is not a Heizomat Heizocontrol TP20 controller.",
+      "unique_id_mismatch": "The updated address belongs to a different device than originally configured.",
       "unknown": "An unexpected error occurred."
     }
   },
@@ -74,14 +74,14 @@
     "step": {
       "init": {
         "title": "Heizomat Options",
-        "description": "Adjust how often readings update. Optional write access for changing the target boiler temperature is toggled anytime via the configuration switch entity on the device page.",
+        "description": "Adjust how often values are read. Write access for the target boiler temperature can be switched on or off anytime directly on the device page.",
         "data": {
           "scan_interval": "Refresh interval (seconds)",
-          "reapply_setpoint": "Keep custom target temperature after a boiler restart"
+          "reapply_setpoint": "Keep target temperature after a boiler restart"
         },
         "data_description": {
-          "scan_interval": "How often Home Assistant fetches updated temperatures (2–300 s, recommended: 15 s).",
-          "reapply_setpoint": "The boiler resets remote target temperatures when restarted or after a power cut. When enabled (and unlocked), Home Assistant automatically restores your last chosen value."
+          "scan_interval": "Time between two readings (2-300 s, default 15 s).",
+          "reapply_setpoint": "The boiler resets remote target temperatures on restart or power loss. When enabled and unlocked, Home Assistant sends your chosen value again automatically."
         }
       }
     }
@@ -91,10 +91,10 @@
       "message": "Could not read data from the Heizomat boiler: {error}"
     },
     "write_locked": {
-      "message": "Write protection is active. Turn on the \"Unlock target temperature control\" switch on the Heizomat device before changing the boiler temperature."
+      "message": "Write protection is active. Turn on the \"Unlock target temperature control\" switch on the Heizomat device first."
     },
     "setpoint_out_of_range": {
-      "message": "Target temperature {value} °C is outside the allowed range ({min}–{max} °C)."
+      "message": "Target temperature {value} °C is outside the allowed range ({min}-{max} °C)."
     },
     "write_failed": {
       "message": "Could not send the new target temperature to the Heizomat boiler: {error}"

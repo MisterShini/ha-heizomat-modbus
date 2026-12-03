@@ -3,35 +3,35 @@
     "step": {
       "user": {
         "title": "Heizomat Heizung verbinden",
-        "description": "Verbindet deine Heizomat Hackschnitzel-/Biomasseheizung (Heizocontrol TP20) lokal im Heimnetz – ganz ohne Cloud. Die Heizung startet sicher im reinen Lesemodus. Normalerweise genügt die IP-Adresse; lasse das Feld leer für eine automatische Suche im Heimnetz.",
+        "description": "Lokale Verbindung zur Heizomat Heizocontrol TP20 ohne Cloud. Die Integration startet im reinen Lesemodus. Gib die IP-Adresse der Heizung ein oder lasse das Feld leer für die automatische Suche im lokalen Netz.",
         "data": {
           "host": "IP-Adresse der Heizung (optional)"
         },
         "data_description": {
-          "host": "Steht in deinem Router (z. B. FRITZ!Box) oder am Heizungs-Touchscreen unter Netzwerk. Leer lassen = automatische Suche im lokalen Netzwerk."
+          "host": "IP-Adresse der Heizung oder des Heizomat-Gateways. Leer lassen für automatische Suche im lokalen Netz."
         },
         "sections": {
           "advanced": {
             "name": "Erweiterte Einstellungen (nur bei Sonderfällen nötig)",
-            "description": "Für den Standardfall deiner Heizomat-Anlage kannst du alle Werte einfach so lassen.",
+            "description": "Für den Standardfall bleiben alle Werte unverändert.",
             "data": {
-              "name": "Anzeigename in Home Assistant",
-              "port": "Netzwerk-Port (0 = automatisch erkennen)",
+              "name": "Anzeigename",
+              "port": "Netzwerk-Port (0 = automatisch)",
               "slave": "Geräte-ID am Bus (Standard: 1)",
-              "scan_interval": "Aktualisierung alle … Sekunden"
+              "scan_interval": "Abfrageintervall (Sekunden)"
             },
             "data_description": {
-              "name": "Name des Heizungs-Geräts und seiner Sensoren.",
-              "port": "Bei 0 prüft Home Assistant automatisch die direkte Verbindung (502) sowie das Heizomat-Gateway IXRouter3 (2701).",
-              "slave": "Interne Adressnummer der Steuerung (1–247). Bei Heizomat-Kesseln immer 1, außer mehrere Kessel teilen sich denselben Umsetzer.",
-              "scan_interval": "Wie oft frische Temperaturen und Meldungen abgeholt werden (mind. 2 Sek., Standard: 15 Sek.)."
+              "name": "Name des Geräts und seiner Sensoren in Home Assistant.",
+              "port": "Bei 0 prüft Home Assistant automatisch Direktverbindung (502) und das Heizomat-Gateway IXRouter3 (2701).",
+              "slave": "Standard ist 1. Nur ändern, wenn mehrere Geräte über denselben Umsetzer laufen.",
+              "scan_interval": "Wie oft neue Werte von der Heizung gelesen werden (2-300 Sek., Standard 15 Sek.)."
             }
           }
         }
       },
       "pick_device": {
         "title": "Heizomat Heizung gefunden",
-        "description": "Wähle deine gefundene Heizungssteuerung aus, um sie sicher im Lesemodus hinzuzufügen.",
+        "description": "Wähle die gefundene Heizungssteuerung aus, um sie sicher im Lesemodus hinzuzufügen.",
         "data": {
           "selected_device": "Gefundene Heizung"
         },
@@ -41,26 +41,26 @@
       },
       "dhcp_confirm": {
         "title": "Heizomat Heizung entdeckt",
-        "description": "Unter `{host}:{port}` wurde eine Heizomat-Heizung erkannt (aktuelle Kesseltemperatur: {boiler_temp} °C). Sicher im reinen Lesemodus hinzufügen? Es werden keine Einstellungen an deiner Heizung verändert."
+        "description": "Unter `{host}:{port}` wurde eine Heizomat-Heizung erkannt (Kesseltemperatur: {boiler_temp} °C). Sicher im reinen Lesemodus hinzufügen? Es werden keine Einstellungen an der Heizung geändert."
       },
       "reconfigure": {
         "title": "Verbindung zur Heizung ändern",
-        "description": "Passe die Netzwerk-Adresse an, falls die Heizung im Router eine neue IP bekommen hat.",
+        "description": "Aktualisiere die Netzwerk-Adresse der Heizungssteuerung.",
         "data": {
           "host": "IP-Adresse der Heizung",
           "port": "Netzwerk-Port (0 = automatisch)",
           "slave": "Geräte-ID am Bus (Standard: 1)"
         },
         "data_description": {
-          "host": "Neue IP-Adresse der Heizung bzw. des IXRouter3-Gateways.",
-          "port": "0 belassen für automatische Erkennung (502 oder 2701).",
-          "slave": "Bei Standard-Heizomat-Anlagen immer 1."
+          "host": "Neue IP-Adresse der Heizung oder des IXRouter3-Gateways.",
+          "port": "0 für automatische Erkennung belassen (502 oder 2701).",
+          "slave": "Bei Standard-Heizomat-Anlagen bleibt dieser Wert 1."
         }
       }
     },
     "error": {
-      "cannot_connect": "Unter dieser Adresse antwortet keine Heizomat TP20 Heizung. Bitte IP-Adresse prüfen und sicherstellen, dass Home Assistant dieses Netzwerk erreichen darf.",
-      "no_devices_found": "Keine Heizomat Heizung bei der automatischen Suche gefunden. Falls die Heizung in einem getrennten IoT-Netz/VLAN hängt, bitte oben direkt ihre IP-Adresse eintragen.",
+      "cannot_connect": "Unter dieser Adresse antwortet keine Heizomat TP20 Heizung. IP-Adresse und Netzwerkzugriff prüfen.",
+      "no_devices_found": "Keine Heizomat Heizung bei der lokalen Suche gefunden. Hängt die Heizung in einem getrennten Netz oder VLAN, bitte oben direkt ihre IP-Adresse eintragen.",
       "unknown": "Es ist ein unerwarteter Fehler aufgetreten."
     },
     "abort": {
@@ -74,14 +74,14 @@
     "step": {
       "init": {
         "title": "Heizomat Einstellungen",
-        "description": "Lege fest, wie oft Messwerte aktualisiert werden. Ob du die Kesseltemperatur über Home Assistant ändern darfst, schaltest du jederzeit direkt über den Freigabe-Schalter auf der Geräteseite um.",
+        "description": "Abfrageintervall festlegen. Die Freigabe zum Ändern der Kesseltemperatur schaltest du jederzeit direkt auf der Geräteseite ein oder aus.",
         "data": {
-          "scan_interval": "Aktualisierung alle … Sekunden",
-          "reapply_setpoint": "Eigene Zieltemperatur nach Heizungs-Neustart beibehalten"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "reapply_setpoint": "Zieltemperatur nach Neustart der Heizung beibehalten"
         },
         "data_description": {
-          "scan_interval": "Abstand zwischen zwei Abfragen (2–300 Sek., empfohlen: 15 Sek.).",
-          "reapply_setpoint": "Die TP20-Steuerung vergisst eine extern gesetzte Kesseltemperatur nach jedem Neustart oder Stromausfall. Wenn aktiv (und der Freigabe-Schalter an ist), sendet Home Assistant deinen Wunschwert automatisch erneut."
+          "scan_interval": "Abstand zwischen zwei Abfragen (2-300 Sek., Standard 15 Sek.).",
+          "reapply_setpoint": "Nach einem Neustart oder Stromausfall vergisst die Steuerung extern gesetzte Zieltemperaturen. Ist diese Option aktiv und der Schalter entsperrt, sendet Home Assistant den Wunschwert automatisch erneut."
         }
       }
     }
@@ -91,10 +91,10 @@
       "message": "Keine Daten von der Heizomat Heizung erhalten: {error}"
     },
     "write_locked": {
-      "message": "Schreibschutz aktiv: Bitte schalte zuerst den Schalter „Zieltemperatur-Steuerung freigeben“ am Heizomat-Gerät ein."
+      "message": "Schreibschutz aktiv. Schalte zuerst den Schalter \"Zieltemperatur-Steuerung freigeben\" am Heizomat-Gerät ein."
     },
     "setpoint_out_of_range": {
-      "message": "Die Zieltemperatur {value} °C liegt außerhalb des erlaubten Bereichs ({min}–{max} °C)."
+      "message": "Die Zieltemperatur {value} °C liegt außerhalb des erlaubten Bereichs ({min}-{max} °C)."
     },
     "write_failed": {
       "message": "Die neue Zieltemperatur konnte nicht an die Heizomat Heizung übertragen werden: {error}"

@@ -292,7 +292,7 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
             temp = dev.info.get("boiler_temp")
             temp_str = f"{temp:.1f} °C" if isinstance(temp, float) else "-- °C"
             via = "IXRouter3" if dev.via_gateway else "Modbus TCP"
-            choices[key] = f"{dev.host}:{dev.port} ({via} · Kessel {temp_str})"
+            choices[key] = f"{dev.host}:{dev.port} ({via}, Kessel {temp_str})"
 
         schema = vol.Schema({vol.Required(CONF_SELECTED_DEVICE): vol.In(choices)})
         return self.async_show_form(step_id="pick_device", data_schema=schema)

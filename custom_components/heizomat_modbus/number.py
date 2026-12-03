@@ -77,7 +77,7 @@ class HeizomatBoilerSetpointNumber(HeizomatEntity, NumberEntity):
             "write_enabled": self.coordinator.write_enabled,
             "override_active": bool(raw_41),
             "effective_boiler_setpoint": self.coordinator.data.raw.get(40),
-            "hint": "0 °C = Automatik der Heizung (keine Vorgabe); 1–95 °C = Wunsch-Kesseltemperatur",
+            "hint": "0 °C = Automatik der Heizung (keine Vorgabe), 1-95 °C = Wunsch-Kesseltemperatur",
         }
 
     async def async_set_native_value(self, value: float) -> None:
