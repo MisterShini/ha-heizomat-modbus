@@ -13,12 +13,14 @@ if str(REPO_ROOT) not in sys.path:
 
 from tests._loader import load_component_submodules  # noqa: E402
 
-const, decoder, modbus_client = load_component_submodules()
+const, decoder, modbus_client, _discovery = load_component_submodules()
 
 
 async def async_main(host: str, port: int, slave: int) -> int:
     client = modbus_client.HeizomatModbusClient(host=host, port=port, slave=slave, timeout=5.0)
     try:
+        ident = await client.async_identify_tp20()
+        print(f"Fingerprint OK on {host}:{port} -> {ident}")
         raw, unsupported = await client.async_read_all()
         data = decoder.decode_snapshot(raw, unsupported)
 

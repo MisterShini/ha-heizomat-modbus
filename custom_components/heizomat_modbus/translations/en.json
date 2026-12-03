@@ -3,43 +3,62 @@
     "step": {
       "user": {
         "title": "Connect to Heizomat Heizocontrol TP20",
-        "description": "Enter the Modbus TCP connection details of your Heizocontrol TP20 controller (Port 502 direct, or Port 2701 via Heizomat IXRouter3 gateway).",
+        "description": "Enter your boiler IP address (port 502 / IXRouter3 2701, slave 1, 15s are detected automatically) — or leave empty to scan your local network for Heizomat controllers.",
         "data": {
-          "name": "Device name",
-          "host": "Host / IP address",
-          "port": "Modbus TCP port",
-          "slave": "Modbus slave / unit ID",
-          "scan_interval": "Polling interval (seconds)",
-          "enable_write": "Enable write access (register 00041 boiler setpoint)"
+          "host": "Host / IP address (optional: leave empty for auto-scan)"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced settings (standard defaults apply)",
+            "data": {
+              "name": "Device name",
+              "port": "Modbus TCP port (0 = auto-detect 502 / 2701)",
+              "slave": "Modbus slave / unit ID",
+              "scan_interval": "Polling interval (seconds)"
+            }
+          }
         }
+      },
+      "pick_device": {
+        "title": "Discovered Heizomat TP20 Controllers",
+        "description": "Select the discovered boiler controller to add to Home Assistant.",
+        "data": {
+          "selected_device": "Heizomat controller"
+        }
+      },
+      "dhcp_confirm": {
+        "title": "Heizomat TP20 Discovered",
+        "description": "A Heizocontrol TP20 controller was discovered at `{host}:{port}` (current boiler temperature: {boiler_temp} °C). Add it in read-only default mode?"
       },
       "reconfigure": {
         "title": "Reconfigure Heizomat TP20 connection",
-        "description": "Update the Modbus TCP host, port, or unit ID.",
+        "description": "Update the Modbus TCP host, port (0 = auto-detect), or unit ID.",
         "data": {
           "host": "Host / IP address",
-          "port": "Modbus TCP port",
+          "port": "Modbus TCP port (0 = auto-detect 502 / 2701)",
           "slave": "Modbus slave / unit ID"
         }
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect to the Heizocontrol TP20 over Modbus TCP.",
+      "cannot_connect": "No valid Heizocontrol TP20 responded at the given address/port.",
+      "no_devices_found": "No Heizocontrol TP20 controller found during local subnet scan. Enter the IP address manually (e.g. for cross-VLAN setups).",
       "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "This Heizocontrol TP20 controller is already configured.",
-      "unique_id_mismatch": "The updated connection details do not match the configured device."
+      "not_heizomat": "The discovered network device is not a Heizocontrol TP20 Modbus controller.",
+      "unique_id_mismatch": "The updated connection details do not match the configured device.",
+      "unknown": "Unexpected error occurred."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Heizomat TP20 Options",
-        "description": "Adjust polling interval and optional write access for register 00041 (volatile boiler target override).",
+        "description": "Adjust polling interval and volatile setpoint behavior (write access itself is toggled live via the config switch entity).",
         "data": {
           "scan_interval": "Polling interval (seconds)",
-          "enable_write": "Enable write access (register 00041 boiler setpoint)",
           "reapply_setpoint": "Automatically re-send active Modbus setpoint if reset by controller"
         }
       }
@@ -168,6 +187,9 @@
       "bunker_empty": { "name": "Bunker empty" },
       "buffer_charging": { "name": "Buffer charging" },
       "burner_active": { "name": "Burner active" }
+    },
+    "switch": {
+      "boiler_setpoint_write_enable": { "name": "Boiler setpoint write access" }
     },
     "number": {
       "boiler_setpoint_override": { "name": "Boiler setpoint (Modbus override)" }

@@ -19,14 +19,12 @@ from .modbus_client import HeizomatModbusClient
 
 type HeizomatConfigEntry = ConfigEntry[HeizomatDataUpdateCoordinator]
 
-BASE_PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
-
-
-def _platforms_for_entry(entry: HeizomatConfigEntry) -> list[Platform]:
-    platforms = list(BASE_PLATFORMS)
-    if entry.options.get(CONF_ENABLE_WRITE, False):
-        platforms.append(Platform.NUMBER)
-    return platforms
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.SWITCH,
+    Platform.NUMBER,
+]
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: HeizomatConfigEntry) -> None:
@@ -39,7 +37,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> 
     port = int(entry.data.get(CONF_PORT, DEFAULT_PORT))
     slave = int(entry.data.get(CONF_SLAVE, DEFAULT_SLAVE))
     scan_interval = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
-    enable_write = bool(entry.options.get(CONF_ENABLE_WRITE, False))
+    write_enabled = bool(entry.options.get(CONF_ENABLE_WRITE, False))
     reapply_setpoint = bool(entry.options.get(CONF_REAPPLY_SETPOINT, False))
 
     client = HeizomatModbusClient(host=host, port=port, slave=slave)
@@ -48,7 +46,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> 
         entry,
         client,
         scan_interval=scan_interval,
-        enable_write=enable_write,
+        write_enabled=write_enabled,
         reapply_setpoint=reapply_setpoint,
     )
 
@@ -61,14 +59,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> 
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
-    await hass.config_entries.async_forward_entry_setups(entry, _platforms_for_entry(entry))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> bool:
     """Unload a Heizomat config entry."""
-    platforms = _platforms_for_entry(entry)
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, platforms)
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     coordinator = getattr(entry, "runtime_data", None)
     if coordinator is not None:
         await coordinator.client.async_close()

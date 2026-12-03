@@ -25,7 +25,7 @@ def load_component_submodules():
         sys.modules[pkg_name] = hm_pkg
 
     loaded = {}
-    for mod_name in ("const", "decoder", "modbus_client"):
+    for mod_name in ("const", "decoder", "modbus_client", "discovery"):
         full_name = f"{pkg_name}.{mod_name}"
         if full_name in sys.modules:
             loaded[mod_name] = sys.modules[full_name]
@@ -36,4 +36,4 @@ def load_component_submodules():
         sys.modules[full_name] = module
         spec.loader.exec_module(module)
         loaded[mod_name] = module
-    return loaded["const"], loaded["decoder"], loaded["modbus_client"]
+    return loaded["const"], loaded["decoder"], loaded["modbus_client"], loaded["discovery"]

@@ -29,6 +29,14 @@
       "buffer_charging": { "default": "mdi:storage-tank" },
       "bunker_empty": { "default": "mdi:silo-outline" }
     },
+    "switch": {
+      "boiler_setpoint_write_enable": {
+        "default": "mdi:lock-outline",
+        "state": {
+          "on": "mdi:lock-open-variant-outline"
+        }
+      }
+    },
     "number": {
       "boiler_setpoint_override": { "default": "mdi:thermometer-chevron-up" }
     }

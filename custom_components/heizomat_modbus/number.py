@@ -1,6 +1,8 @@
-"""Optional number platform for Heizomat TP20 Modbus setpoint override (FC 06)."""
+"""Number platform for Heizomat TP20 Modbus boiler setpoint override (FC 06, register 00041)."""
 
 from __future__ import annotations
+
+from typing import Any
 
 from homeassistant.components.number import (
     NumberDeviceClass,
@@ -14,7 +16,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import HeizomatConfigEntry
 from .const import (
-    CONF_ENABLE_WRITE,
     MAX_BOILER_SETPOINT,
     MIN_BOILER_SETPOINT,
     REG_WRITE_BOILER_SETPOINT,
@@ -37,9 +38,7 @@ async def async_setup_entry(
     entry: HeizomatConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up optional writeable boiler setpoint entity if enabled in options."""
-    if not entry.options.get(CONF_ENABLE_WRITE, False):
-        return
+    """Set up boiler setpoint number entity (unlocked/locked live via switch platform)."""
     coordinator = entry.runtime_data
     if REG_WRITE_BOILER_SETPOINT in coordinator.data.unsupported_registers:
         return
@@ -56,11 +55,27 @@ class HeizomatBoilerSetpointNumber(HeizomatEntity, NumberEntity):
         super().__init__(coordinator, entry, BOILER_SETPOINT_DESCRIPTION.key)
 
     @property
+    def available(self) -> bool:
+        """Entity is only controllable when write access switch is turned ON."""
+        return super().available and self.coordinator.write_enabled
+
+    @property
     def native_value(self) -> float | None:
         if self.coordinator.data is None:
             return None
         raw_val = self.coordinator.data.raw.get(REG_WRITE_BOILER_SETPOINT)
         return float(raw_val) if raw_val is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.coordinator.data is None:
+            return None
+        raw_41 = self.coordinator.data.raw.get(REG_WRITE_BOILER_SETPOINT, 0)
+        return {
+            "write_enabled": self.coordinator.write_enabled,
+            "override_active": bool(raw_41),
+            "effective_boiler_setpoint": self.coordinator.data.raw.get(40),
+        }
 
     async def async_set_native_value(self, value: float) -> None:
         await self.coordinator.async_set_boiler_setpoint(int(round(value)))

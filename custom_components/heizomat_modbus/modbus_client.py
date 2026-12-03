@@ -7,7 +7,17 @@ import logging
 import struct
 from typing import Iterable
 
-from .const import DEFAULT_PORT, DEFAULT_SLAVE, DEFAULT_TIMEOUT, READ_BLOCKS
+from .const import (
+    DEFAULT_PORT,
+    DEFAULT_SLAVE,
+    DEFAULT_TIMEOUT,
+    DISCOVERY_PORTS,
+    OPERATING_MODE_MAP,
+    OPERATING_STATE_MAP,
+    READ_BLOCKS,
+    TEMP_SENTINEL_DEC1,
+    TEMP_SENTINEL_INT,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -208,6 +218,72 @@ class HeizomatModbusClient:
         vals = await self.async_read_holding_registers(8, 4)
         return {8 + idx: val for idx, val in enumerate(vals)}
 
+    async def async_identify_tp20(self) -> dict[str, int | float | None]:
+        """Verify that the target is a Heizomat Heizocontrol TP20 controller.
+
+        Performs read-only checks on official TP20 registers and sparse address layout
+        to reject unrelated Modbus TCP devices (e.g., wallboxes, inverters).
+        """
+        r8_11 = await self.async_read_holding_registers(8, 4)
+        mode, state, power, r11_raw = r8_11
+        if mode not in OPERATING_MODE_MAP or state not in OPERATING_STATE_MAP:
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} returned unknown TP20 mode={mode}/state={state}"
+            )
+        if not (0 <= power <= 100):
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} returned invalid boiler power={power}"
+            )
+        r11_signed = r11_raw - 65536 if r11_raw >= 32768 else r11_raw
+        if r11_raw != TEMP_SENTINEL_INT and not (-20 <= r11_signed <= 130):
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} returned implausible r11={r11_signed}"
+            )
+
+        r40_41 = await self.async_read_holding_registers(40, 2)
+        setpoint, modbus_setpoint = r40_41
+        if not (1 <= setpoint <= 95) or not (0 <= modbus_setpoint <= 95):
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} failed setpoint range check ({r40_41})"
+            )
+
+        r51 = (await self.async_read_holding_registers(51, 1))[0]
+        if not (0 <= r51 <= 8):
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} returned invalid buffer sensor count={r51}"
+            )
+
+        r211_raw = (await self.async_read_holding_registers(211, 1))[0]
+        boiler_temp: float | None = None
+        if r211_raw != TEMP_SENTINEL_DEC1:
+            r211_signed = r211_raw - 65536 if r211_raw >= 32768 else r211_raw
+            boiler_temp = round(r211_signed * 0.1, 1)
+            if r11_raw != TEMP_SENTINEL_INT and abs(boiler_temp - r11_signed) > 2.5:
+                raise HeizomatConnectionError(
+                    f"Device at {self.host}:{self.port} r211={boiler_temp} disagrees with r11={r11_signed}"
+                )
+
+        # TP20 leaves register 18 unmapped and must reject it with Illegal Data Address (0x02)
+        try:
+            await self.async_read_holding_registers(18, 1)
+        except HeizomatModbusException as err:
+            if err.exception_code != _EXC_ILLEGAL_DATA_ADDRESS:
+                raise HeizomatConnectionError(
+                    f"Device at {self.host}:{self.port} returned unexpected gap exception {err.exception_code}"
+                ) from err
+        else:
+            raise HeizomatConnectionError(
+                f"Device at {self.host}:{self.port} does not match TP20 sparse register layout"
+            )
+
+        return {
+            "boiler_temp": boiler_temp,
+            "setpoint": setpoint,
+            "operating_mode": mode,
+            "operating_state": state,
+            "buffer_sensors": r51,
+        }
+
     async def async_probe_and_read_all(self) -> tuple[dict[int, int], frozenset[int]]:
         """Discover supported registers across READ_BLOCKS and return initial values."""
         raw: dict[int, int] = {}
@@ -266,3 +342,22 @@ class HeizomatModbusClient:
             raise
 
         return raw, frozenset(self._unsupported_registers)
+
+
+async def async_probe_host(
+    host: str,
+    ports: tuple[int, ...] = DISCOVERY_PORTS,
+    slave: int = DEFAULT_SLAVE,
+    timeout: float = 1.5,
+) -> tuple[int, dict[str, int | float | None]] | None:
+    """Probe a single host across candidate TP20 Modbus ports and return (port, info) on match."""
+    for port in ports:
+        client = HeizomatModbusClient(host=host, port=port, slave=slave, timeout=timeout)
+        try:
+            info = await client.async_identify_tp20()
+            return port, info
+        except (HeizomatConnectionError, HeizomatModbusException):
+            continue
+        finally:
+            await client.async_close()
+    return None

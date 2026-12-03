@@ -11,8 +11,10 @@ Custom Integration (HACS / Marketplace) zur lokalen Anbindung von **Heizomat Hac
 ## Features / Funktionen
 
 - **Zero External Dependencies:** Eingebauter `asyncio` Modbus-TCP-Client (FC `03` & optional FC `06`) ohne externe `pymodbus`-Versionskonflikte.
-- **Vollständige UI-Konfiguration:** Config Flow, Reconfigure Flow und Options Flow komplett auf Deutsch & Englisch.
-- **Read-Only by Default:** Schreibzugriff auf Register `00041` (*Kesselsolltemperatur Modbus-Vorgabe*) ist standardmäßig **deaktiviert** (`enable_write: false`) und nur bei explizitem Opt-in verfügbar.
+- **Auto-Discovery & Ein-Feld-Setup:**
+  - **Passive DHCP-Erkennung** für IXRouter3 (`C0:D3:91:*` / `ixrouter*`) und Heizocontrol (`heizomat*` / `heizocontrol*`) mit automatischer Verifizierung per TP20-Modbus-Fingerprint (verhindert Fehlzuordnungen von Wallboxen/Wechselrichtern).
+  - **Minimal-Setup:** IP-Adresse allein genügt – Port (`502` / `2701`), Slave-ID (`1`) und Standardwerte werden automatisch genutzt; leeres Feld startet einen **aktiven lokalen Subnetz-Scan**.
+- **Read-Only by Default + Live-Schreibschutzschalter (`switch`):** Ein integrierter Konfigurationsschalter (*Schreibzugriff Kesselsolltemperatur*) ist standardmäßig **aus** (`off`) und sperrt die Sollwert-Entität (`number` für Register `00041`) bis zum expliziten Entsperren – ohne Integrations-Neustart.
 - **Automatisches Register-Probing:** Optionale Register (z. B. `00029` Rauchgasgebläse 2 oder `00034` Gebläse-Warnungen RGG 2 auf kleineren Anlagen) mit Modbus-Exception `0x02` (*Illegal Data Address*) werden beim Start erkannt und sauber übersprungen.
 - **Saubere Sensor-Erkennung:** Nicht angeschlossene Temperaturfühler (`399` / `3999` laut Herstellerprotokoll) liefern `unknown`/`None` statt Fantasiewerten `399,9 °C` und werden im Standard deaktiviert angelegt.
 - **Hochauflösende Werte:** Verwendet automatisch die `+200`-Nachkommaregister (`211–215`, `222–224`, `252–259`, `265`) für `0,1`-Auflösung.

@@ -38,7 +38,7 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
         client: HeizomatModbusClient,
         *,
         scan_interval: int,
-        enable_write: bool,
+        write_enabled: bool,
         reapply_setpoint: bool,
     ) -> None:
         super().__init__(
@@ -49,9 +49,14 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
             update_interval=timedelta(seconds=scan_interval),
         )
         self.client = client
-        self.enable_write = enable_write
+        self.write_enabled = write_enabled
         self.reapply_setpoint = reapply_setpoint
         self.desired_setpoint: int | None = None
+
+    def set_write_enabled(self, enabled: bool) -> None:
+        """Enable or lock Modbus FC 06 writes live without reloading the integration."""
+        self.write_enabled = bool(enabled)
+        self.async_update_listeners()
 
     async def _async_update_data(self) -> HeizomatData:
         try:
@@ -60,7 +65,7 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
             raise UpdateFailed(f"Error communicating with Heizomat TP20: {err}") from err
 
         if (
-            self.enable_write
+            self.write_enabled
             and self.reapply_setpoint
             and self.desired_setpoint is not None
             and 1 <= self.desired_setpoint <= MAX_BOILER_SETPOINT
@@ -83,9 +88,9 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
 
     async def async_set_boiler_setpoint(self, value: int) -> None:
         """Write boiler setpoint override (FC 06 on register 00041)."""
-        if not self.enable_write:
+        if not self.write_enabled:
             raise HomeAssistantError(
-                "Write access is disabled in the Heizomat integration options"
+                "Write access is locked; turn on the Heizomat setpoint write-enable switch first"
             )
         target = int(round(value))
         if not (MIN_BOILER_SETPOINT <= target <= MAX_BOILER_SETPOINT):

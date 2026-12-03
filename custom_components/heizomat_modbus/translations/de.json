@@ -3,43 +3,62 @@
     "step": {
       "user": {
         "title": "Mit Heizomat Heizocontrol TP20 verbinden",
-        "description": "Gib die Modbus-TCP-Verbindungsdaten deiner Heizocontrol TP20 ein (Port 502 direkt oder Port 2701 über das Heizomat Gateway IXRouter3).",
+        "description": "Gib nur die IP-Adresse deiner Heizung ein (Port 502 / IXRouter3 2701, Slave 1 und 15 s werden automatisch erkannt) — oder lasse das Feld leer für einen automatischen Netzwerk-Scan.",
         "data": {
-          "name": "Gerätename",
-          "host": "Host / IP-Adresse",
-          "port": "Modbus-TCP-Port",
-          "slave": "Modbus-Slave / Unit-ID",
-          "scan_interval": "Abfrageintervall (Sekunden)",
-          "enable_write": "Schreibzugriff aktivieren (Register 00041 Kesselsolltemperatur)"
+          "host": "Host / IP-Adresse (optional: leer = Auto-Suche im Netz)"
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweiterte Einstellungen (Standardwerte vorbelegt)",
+            "data": {
+              "name": "Gerätename",
+              "port": "Modbus-TCP-Port (0 = Auto-Erkennung 502 / 2701)",
+              "slave": "Modbus-Slave / Unit-ID",
+              "scan_interval": "Abfrageintervall (Sekunden)"
+            }
+          }
         }
+      },
+      "pick_device": {
+        "title": "Gefundene Heizomat TP20 Steuerungen",
+        "description": "Wähle die gefundene Heizungssteuerung zum Hinzufügen aus.",
+        "data": {
+          "selected_device": "Heizomat Steuerung"
+        }
+      },
+      "dhcp_confirm": {
+        "title": "Heizomat TP20 erkannt",
+        "description": "Eine Heizocontrol TP20 wurde unter `{host}:{port}` erkannt (aktuelle Kesseltemperatur: {boiler_temp} °C). Im sicheren Lesemodus hinzufügen?"
       },
       "reconfigure": {
         "title": "Heizomat TP20 Verbindung ändern",
-        "description": "Modbus-TCP-Host, Port oder Unit-ID aktualisieren.",
+        "description": "Modbus-TCP-Host, Port (0 = Auto-Erkennung) oder Unit-ID aktualisieren.",
         "data": {
           "host": "Host / IP-Adresse",
-          "port": "Modbus-TCP-Port",
+          "port": "Modbus-TCP-Port (0 = Auto-Erkennung 502 / 2701)",
           "slave": "Modbus-Slave / Unit-ID"
         }
       }
     },
     "error": {
-      "cannot_connect": "Verbindung zur Heizocontrol TP20 über Modbus TCP fehlgeschlagen.",
+      "cannot_connect": "Unter dieser Adresse/Port antwortet keine gültige Heizocontrol TP20.",
+      "no_devices_found": "Keine Heizocontrol TP20 beim lokalen Subnetz-Scan gefunden. Bei separatem VLAN bitte die IP-Adresse direkt eingeben.",
       "unknown": "Unerwarteter Fehler aufgetreten."
     },
     "abort": {
       "already_configured": "Diese Heizocontrol TP20 ist bereits eingerichtet.",
-      "unique_id_mismatch": "Die geänderten Verbindungsdaten passen nicht zum konfigurierten Gerät."
+      "not_heizomat": "Das gefundene Netzwerkgerät ist keine Heizocontrol TP20 Modbus-Steuerung.",
+      "unique_id_mismatch": "Die geänderten Verbindungsdaten passen nicht zum konfigurierten Gerät.",
+      "unknown": "Unerwarteter Fehler aufgetreten."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Heizomat TP20 Optionen",
-        "description": "Abfrageintervall und optionalen Schreibzugriff auf Register 00041 (flüchtige Kesselsolltemperatur-Vorgabe) konfigurieren.",
+        "description": "Abfrageintervall und Sollwert-Wiederholung anpassen (der Schreibzugriff selbst wird jederzeit live über den Konfigurations-Schalter entsperrt/gesperrt).",
         "data": {
           "scan_interval": "Abfrageintervall (Sekunden)",
-          "enable_write": "Schreibzugriff aktivieren (Register 00041 Kesselsolltemperatur)",
           "reapply_setpoint": "Aktive Modbus-Solltemperatur bei Reset automatisch neu senden"
         }
       }
@@ -168,6 +187,9 @@
       "bunker_empty": { "name": "Bunker leer" },
       "buffer_charging": { "name": "Puffer lädt" },
       "burner_active": { "name": "Brenner aktiv" }
+    },
+    "switch": {
+      "boiler_setpoint_write_enable": { "name": "Schreibzugriff Kesselsolltemperatur" }
     },
     "number": {
       "boiler_setpoint_override": { "name": "Kesselsolltemperatur (Modbus-Vorgabe)" }

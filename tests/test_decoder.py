@@ -6,7 +6,7 @@ import unittest
 
 from tests._loader import load_component_submodules
 
-const, decoder, _ = load_component_submodules()
+const, decoder, _, _ = load_component_submodules()
 
 
 class TestDecoder(unittest.TestCase):

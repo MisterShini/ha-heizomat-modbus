@@ -3,11 +3,17 @@
   "name": "Heizomat Heizocontrol TP20 (Modbus)",
   "codeowners": ["@RapsM"],
   "config_flow": true,
+  "dhcp": [
+    {"macaddress": "C0D391*"},
+    {"hostname": "ixrouter*"},
+    {"hostname": "heizomat*"},
+    {"hostname": "heizocontrol*"}
+  ],
   "documentation": "https://github.com/RapsM/ha-heizomat-modbus",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/RapsM/ha-heizomat-modbus/issues",
   "loggers": ["custom_components.heizomat_modbus"],
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
