@@ -1,0 +1,36 @@
+{
+  "entity": {
+    "sensor": {
+      "boiler_power": { "default": "mdi:fire" },
+      "residual_oxygen": { "default": "mdi:molecule" },
+      "primary_fan_1": { "default": "mdi:fan" },
+      "primary_fan_2": { "default": "mdi:fan" },
+      "secondary_fan_1": { "default": "mdi:fan" },
+      "exhaust_fan_1": { "default": "mdi:fan" },
+      "exhaust_fan_2": { "default": "mdi:fan" },
+      "boiler_pump": { "default": "mdi:pump" },
+      "buffer_sensor_count": { "default": "mdi:counter" },
+      "buffer_charge_level": { "default": "mdi:storage-tank" },
+      "particle_separator_voltage_setpoint": { "default": "mdi:lightning-bolt" },
+      "particle_separator_voltage": { "default": "mdi:lightning-bolt" },
+      "operating_mode": { "default": "mdi:cog-outline" },
+      "operating_state": { "default": "mdi:fire-circle" },
+      "operating_state_code": { "default": "mdi:numeric" },
+      "buffer_mode": { "default": "mdi:storage-tank-outline" },
+      "buffer_state": { "default": "mdi:heat-wave" },
+      "particle_separator_mode": { "default": "mdi:air-filter" },
+      "active_errors": { "default": "mdi:alert-circle-outline" },
+      "active_faults": { "default": "mdi:alert-outline" },
+      "active_warnings": { "default": "mdi:alert-box-outline" },
+      "active_fan_warnings": { "default": "mdi:fan-alert" }
+    },
+    "binary_sensor": {
+      "burner_active": { "default": "mdi:fire" },
+      "buffer_charging": { "default": "mdi:storage-tank" },
+      "bunker_empty": { "default": "mdi:silo-outline" }
+    },
+    "number": {
+      "boiler_setpoint_override": { "default": "mdi:thermometer-chevron-up" }
+    }
+  }
+}

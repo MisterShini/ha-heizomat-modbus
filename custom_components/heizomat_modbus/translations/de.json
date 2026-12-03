@@ -1,0 +1,176 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Heizomat Heizocontrol TP20 verbinden",
+        "description": "Gib die Modbus-TCP-Verbindungsdaten deiner Heizocontrol TP20 ein (Port 502 direkt oder Port 2701 über das Heizomat Gateway IXRouter3).",
+        "data": {
+          "name": "Gerätename",
+          "host": "Host / IP-Adresse",
+          "port": "Modbus-TCP-Port",
+          "slave": "Modbus-Slave / Unit-ID",
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "enable_write": "Schreibzugriff aktivieren (Register 00041 Kesselsolltemperatur)"
+        }
+      },
+      "reconfigure": {
+        "title": "Heizomat TP20 Verbindung ändern",
+        "description": "Modbus-TCP-Host, Port oder Unit-ID aktualisieren.",
+        "data": {
+          "host": "Host / IP-Adresse",
+          "port": "Modbus-TCP-Port",
+          "slave": "Modbus-Slave / Unit-ID"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur Heizocontrol TP20 über Modbus TCP fehlgeschlagen.",
+      "unknown": "Unerwarteter Fehler aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Diese Heizocontrol TP20 ist bereits eingerichtet.",
+      "unique_id_mismatch": "Die geänderten Verbindungsdaten passen nicht zum konfigurierten Gerät."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Heizomat TP20 Optionen",
+        "description": "Abfrageintervall und optionalen Schreibzugriff auf Register 00041 (flüchtige Kesselsolltemperatur-Vorgabe) konfigurieren.",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "enable_write": "Schreibzugriff aktivieren (Register 00041 Kesselsolltemperatur)",
+          "reapply_setpoint": "Aktive Modbus-Solltemperatur bei Reset automatisch neu senden"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "boiler_temperature": { "name": "Kesseltemperatur" },
+      "boiler_setpoint": { "name": "Kesselsolltemperatur" },
+      "boiler_power": { "name": "Kesselleistung" },
+      "flue_gas_temperature": { "name": "Abgastemperatur" },
+      "return_temperature": { "name": "Rücklauftemperatur" },
+      "return_mixer_temperature": { "name": "Rücklauftemperatur Mischer" },
+      "residual_oxygen": { "name": "Restsauerstoff" },
+      "draft_pressure": { "name": "Unterdruck" },
+      "primary_fan_1": { "name": "Primärgebläse 1" },
+      "primary_fan_2": { "name": "Primärgebläse 2" },
+      "secondary_fan_1": { "name": "Sekundärgebläse 1" },
+      "exhaust_fan_1": { "name": "Rauchgasgebläse 1" },
+      "exhaust_fan_2": { "name": "Rauchgasgebläse 2" },
+      "feed_cycle_time": { "name": "Einschub Takt" },
+      "feed_pause_time": { "name": "Einschub Pause" },
+      "boiler_pump": { "name": "Kesselkreispumpe" },
+      "buffer_sensor_count": { "name": "Anzahl Pufferfühler" },
+      "buffer_temperature_1": { "name": "Puffertemperatur 1 (oben)" },
+      "buffer_temperature_2": { "name": "Puffertemperatur 2" },
+      "buffer_temperature_3": { "name": "Puffertemperatur 3" },
+      "buffer_temperature_4": { "name": "Puffertemperatur 4" },
+      "buffer_temperature_5": { "name": "Puffertemperatur 5" },
+      "buffer_temperature_6": { "name": "Puffertemperatur 6" },
+      "buffer_temperature_7": { "name": "Puffertemperatur 7" },
+      "buffer_temperature_8": { "name": "Puffertemperatur 8 (unten)" },
+      "buffer_charge_level": { "name": "Puffer Ladezustand" },
+      "outside_temperature": { "name": "Außentemperatur" },
+      "outside_temperature_average": { "name": "Mittlere Außentemperatur" },
+      "heating_circuit_1_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 1" },
+      "heating_circuit_2_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 2" },
+      "heating_circuit_3_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 3" },
+      "dhw_temperature": { "name": "Boilertemperatur" },
+      "solar_collector_temperature": { "name": "Solar Kollektortemperatur" },
+      "solar_storage_temperature": { "name": "Solar Speichertemperatur" },
+      "solar_return_temperature": { "name": "Solar Rücklauftemperatur" },
+      "solar_flow_temperature": { "name": "Solar Vorlauftemperatur" },
+      "particle_separator_voltage_setpoint": { "name": "Partikelabscheider Sollwert Spannung" },
+      "particle_separator_voltage": { "name": "Partikelabscheider Istwert Spannung" },
+      "particle_separator_current": { "name": "Partikelabscheider Istwert Strom" },
+      "operating_state_code": { "name": "Betriebszustand Code" },
+      "active_errors": { "name": "Aktive Fehler" },
+      "active_faults": { "name": "Aktive Störungen" },
+      "active_warnings": { "name": "Aktive Warnungen" },
+      "active_fan_warnings": { "name": "Aktive Gebläse-Warnungen" },
+      "operating_mode": {
+        "name": "Betriebsart",
+        "state": {
+          "maintenance": "Wartung",
+          "continuous": "Dauerbetrieb",
+          "ignition": "Zündbetrieb",
+          "dhw": "Boilerbetrieb",
+          "maintenance_rgg": "Wartung mit RGG",
+          "unknown_state": "Unbekannt"
+        }
+      },
+      "operating_state": {
+        "name": "Betriebszustand",
+        "state": {
+          "maintenance": "Wartung",
+          "start": "Start",
+          "end_start": "Ende Start",
+          "manual_ignition": "Hand Zünden",
+          "start_ignition": "Start Zündung",
+          "fill_burner": "Brenner füllen",
+          "ignition_feed": "Zündeinschub",
+          "preheat": "Vorglühen",
+          "igniting": "Zündvorgang",
+          "ignited": "Gezündet",
+          "ignition_failed": "Nicht gezündet",
+          "ember_bed": "Glutbettbildung",
+          "load_operation": "Lastbetrieb",
+          "partial_load": "Teillast",
+          "full_load": "Volllast",
+          "hold_flame": "Erhaltungsflamme",
+          "hold_flame_draft": "EF Saugzugvorlauf",
+          "hold_flame_feed": "EF Takt",
+          "fan_afterrun": "Gebläsenachlauf",
+          "fan_afterrun_flue": "Gebläsenachlauf AT",
+          "pause_ignition": "Pause Zündbetrieb",
+          "pause_dhw": "Pause Boilerbetrieb",
+          "fault": "Störung / Türschalter",
+          "maintenance_rgg": "Wartung mit RGG",
+          "unknown_state": "Unbekannt"
+        }
+      },
+      "buffer_mode": {
+        "name": "Puffer Betriebsart",
+        "state": {
+          "off": "Aus",
+          "auto": "Auto",
+          "frost_protection": "Frostschutz",
+          "unknown_state": "Unbekannt"
+        }
+      },
+      "buffer_state": {
+        "name": "Puffer Betriebszustand",
+        "state": {
+          "discharging": "Entladen",
+          "charging": "Laden",
+          "unknown_state": "Unbekannt"
+        }
+      },
+      "particle_separator_mode": {
+        "name": "Partikelabscheider Betriebsart",
+        "state": {
+          "off": "Aus",
+          "on": "Ein",
+          "unknown_state": "Unbekannt"
+        }
+      }
+    },
+    "binary_sensor": {
+      "problem": { "name": "Störung / Problem" },
+      "error_active": { "name": "Fehler aktiv" },
+      "fault_active": { "name": "Störung aktiv" },
+      "warning_active": { "name": "Warnung aktiv" },
+      "fan_warning_active": { "name": "Gebläsewarnung aktiv" },
+      "door_switch": { "name": "Türschalter" },
+      "bunker_empty": { "name": "Bunker leer" },
+      "buffer_charging": { "name": "Puffer lädt" },
+      "burner_active": { "name": "Brenner aktiv" }
+    },
+    "number": {
+      "boiler_setpoint_override": { "name": "Kesselsolltemperatur (Modbus-Vorgabe)" }
+    }
+  }
+}

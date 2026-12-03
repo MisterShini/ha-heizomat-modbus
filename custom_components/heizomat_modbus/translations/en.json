@@ -1,0 +1,176 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Heizomat Heizocontrol TP20",
+        "description": "Enter the Modbus TCP connection details of your Heizocontrol TP20 controller (Port 502 direct, or Port 2701 via Heizomat IXRouter3 gateway).",
+        "data": {
+          "name": "Device name",
+          "host": "Host / IP address",
+          "port": "Modbus TCP port",
+          "slave": "Modbus slave / unit ID",
+          "scan_interval": "Polling interval (seconds)",
+          "enable_write": "Enable write access (register 00041 boiler setpoint)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Heizomat TP20 connection",
+        "description": "Update the Modbus TCP host, port, or unit ID.",
+        "data": {
+          "host": "Host / IP address",
+          "port": "Modbus TCP port",
+          "slave": "Modbus slave / unit ID"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Heizocontrol TP20 over Modbus TCP.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Heizocontrol TP20 controller is already configured.",
+      "unique_id_mismatch": "The updated connection details do not match the configured device."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Heizomat TP20 Options",
+        "description": "Adjust polling interval and optional write access for register 00041 (volatile boiler target override).",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "enable_write": "Enable write access (register 00041 boiler setpoint)",
+          "reapply_setpoint": "Automatically re-send active Modbus setpoint if reset by controller"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "boiler_temperature": { "name": "Boiler temperature" },
+      "boiler_setpoint": { "name": "Boiler setpoint" },
+      "boiler_power": { "name": "Boiler power" },
+      "flue_gas_temperature": { "name": "Flue gas temperature" },
+      "return_temperature": { "name": "Return temperature" },
+      "return_mixer_temperature": { "name": "Return mixer temperature" },
+      "residual_oxygen": { "name": "Residual oxygen" },
+      "draft_pressure": { "name": "Combustion draft" },
+      "primary_fan_1": { "name": "Primary fan 1" },
+      "primary_fan_2": { "name": "Primary fan 2" },
+      "secondary_fan_1": { "name": "Secondary fan 1" },
+      "exhaust_fan_1": { "name": "Exhaust fan 1" },
+      "exhaust_fan_2": { "name": "Exhaust fan 2" },
+      "feed_cycle_time": { "name": "Feed cycle time" },
+      "feed_pause_time": { "name": "Feed pause time" },
+      "boiler_pump": { "name": "Boiler circuit pump" },
+      "buffer_sensor_count": { "name": "Buffer sensor count" },
+      "buffer_temperature_1": { "name": "Buffer temperature 1 (top)" },
+      "buffer_temperature_2": { "name": "Buffer temperature 2" },
+      "buffer_temperature_3": { "name": "Buffer temperature 3" },
+      "buffer_temperature_4": { "name": "Buffer temperature 4" },
+      "buffer_temperature_5": { "name": "Buffer temperature 5" },
+      "buffer_temperature_6": { "name": "Buffer temperature 6" },
+      "buffer_temperature_7": { "name": "Buffer temperature 7" },
+      "buffer_temperature_8": { "name": "Buffer temperature 8 (bottom)" },
+      "buffer_charge_level": { "name": "Buffer state of charge" },
+      "outside_temperature": { "name": "Outside temperature" },
+      "outside_temperature_average": { "name": "Average outside temperature" },
+      "heating_circuit_1_flow_temperature": { "name": "Heating circuit 1 flow temperature" },
+      "heating_circuit_2_flow_temperature": { "name": "Heating circuit 2 flow temperature" },
+      "heating_circuit_3_flow_temperature": { "name": "Heating circuit 3 flow temperature" },
+      "dhw_temperature": { "name": "DHW tank temperature" },
+      "solar_collector_temperature": { "name": "Solar collector temperature" },
+      "solar_storage_temperature": { "name": "Solar storage temperature" },
+      "solar_return_temperature": { "name": "Solar return temperature" },
+      "solar_flow_temperature": { "name": "Solar flow temperature" },
+      "particle_separator_voltage_setpoint": { "name": "Particle separator voltage setpoint" },
+      "particle_separator_voltage": { "name": "Particle separator voltage" },
+      "particle_separator_current": { "name": "Particle separator current" },
+      "operating_state_code": { "name": "Operating state code" },
+      "active_errors": { "name": "Active errors" },
+      "active_faults": { "name": "Active faults" },
+      "active_warnings": { "name": "Active warnings" },
+      "active_fan_warnings": { "name": "Active fan warnings" },
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "maintenance": "Maintenance",
+          "continuous": "Continuous",
+          "ignition": "Ignition mode",
+          "dhw": "DHW mode",
+          "maintenance_rgg": "Maintenance with exhaust fan",
+          "unknown_state": "Unknown"
+        }
+      },
+      "operating_state": {
+        "name": "Operating state",
+        "state": {
+          "maintenance": "Maintenance",
+          "start": "Start",
+          "end_start": "End start",
+          "manual_ignition": "Manual ignition",
+          "start_ignition": "Start ignition",
+          "fill_burner": "Fill burner",
+          "ignition_feed": "Ignition feed",
+          "preheat": "Preheating",
+          "igniting": "Igniting",
+          "ignited": "Ignited",
+          "ignition_failed": "Ignition failed",
+          "ember_bed": "Ember bed formation",
+          "load_operation": "Load operation",
+          "partial_load": "Partial load",
+          "full_load": "Full load",
+          "hold_flame": "Hold flame",
+          "hold_flame_draft": "Hold flame draft pre-run",
+          "hold_flame_feed": "Hold flame feed",
+          "fan_afterrun": "Fan after-run",
+          "fan_afterrun_flue": "Fan after-run (flue temp)",
+          "pause_ignition": "Pause ignition mode",
+          "pause_dhw": "Pause DHW mode",
+          "fault": "Fault / Door open",
+          "maintenance_rgg": "Maintenance with exhaust fan",
+          "unknown_state": "Unknown"
+        }
+      },
+      "buffer_mode": {
+        "name": "Buffer mode",
+        "state": {
+          "off": "Off",
+          "auto": "Auto",
+          "frost_protection": "Frost protection",
+          "unknown_state": "Unknown"
+        }
+      },
+      "buffer_state": {
+        "name": "Buffer state",
+        "state": {
+          "discharging": "Discharging",
+          "charging": "Charging",
+          "unknown_state": "Unknown"
+        }
+      },
+      "particle_separator_mode": {
+        "name": "Particle separator mode",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "unknown_state": "Unknown"
+        }
+      }
+    },
+    "binary_sensor": {
+      "problem": { "name": "Problem" },
+      "error_active": { "name": "Error active" },
+      "fault_active": { "name": "Fault active" },
+      "warning_active": { "name": "Warning active" },
+      "fan_warning_active": { "name": "Fan warning active" },
+      "door_switch": { "name": "Door switch" },
+      "bunker_empty": { "name": "Bunker empty" },
+      "buffer_charging": { "name": "Buffer charging" },
+      "burner_active": { "name": "Burner active" }
+    },
+    "number": {
+      "boiler_setpoint_override": { "name": "Boiler setpoint (Modbus override)" }
+    }
+  }
+}
