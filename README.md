@@ -30,11 +30,13 @@ Nach der Einrichtung arbeitet die Integration im reinen Lesemodus. An deiner Hei
 
 ---
 
-## Installation über HACS
+## Installation über den Home Assistant Marketplace
 
-1. In Home Assistant **HACS** öffnen und oben rechts im Menü **Benutzerdefinierte Repositories** wählen.
-2. `https://github.com/MisterShini/ha-heizomat-modbus` mit der Kategorie **Integration** hinzufügen.
-3. **Heizomat Heizung (Heizocontrol TP20)** herunterladen und Home Assistant neu starten.
+[![Repository im Home Assistant Marketplace öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MisterShini&repository=ha-heizomat-modbus&category=integration)
+
+1. Klicke oben auf den Button (oder öffne in Home Assistant ab 2026.11 **Einstellungen > Marketplace** und füge dort über das Menü ein benutzerdefiniertes Repository hinzu).
+2. Repository-URL: `https://github.com/MisterShini/ha-heizomat-modbus` (Kategorie: **Integration**).
+3. **Heizomat Heizung (Heizocontrol TP20)** herunterladen und installieren. (Auf älteren Home-Assistant-Versionen funktioniert derselbe Weg über **HACS**.)
 
 ### Einrichtung
 

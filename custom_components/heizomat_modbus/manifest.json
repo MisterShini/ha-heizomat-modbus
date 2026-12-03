@@ -4,6 +4,7 @@
   "categories": ["climate.thermostats_heating"],
   "codeowners": ["@MisterShini"],
   "config_flow": true,
+  "dependencies": ["network"],
   "dhcp": [
     {"macaddress": "C0D391*"},
     {"hostname": "ixrouter*"},
