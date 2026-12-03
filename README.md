@@ -1,6 +1,6 @@
 # Heizomat Heizung (Heizocontrol TP20) für Home Assistant
 
-[![Validation](https://github.com/RapsM/ha-heizomat-modbus/actions/workflows/validate.yaml/badge.svg)](https://github.com/RapsM/ha-heizomat-modbus/actions/workflows/validate.yaml)
+[![Validation](https://github.com/MisterShini/ha-heizomat-modbus/actions/workflows/validate.yaml/badge.svg)](https://github.com/MisterShini/ha-heizomat-modbus/actions/workflows/validate.yaml)
 
 Lokale Integration für **Heizomat Hackschnitzel- und Biomasseheizungen** mit **Heizocontrol TP20**-Steuerung. Alle Messwerte bleiben direkt im eigenen Netzwerk, ohne Cloud und ohne laufende Zusatzkosten.
 
@@ -33,7 +33,7 @@ Nach der Einrichtung arbeitet die Integration im reinen Lesemodus. An deiner Hei
 ## Installation über HACS
 
 1. In Home Assistant **HACS** öffnen und oben rechts im Menü **Benutzerdefinierte Repositories** wählen.
-2. `https://github.com/RapsM/ha-heizomat-modbus` mit der Kategorie **Integration** hinzufügen.
+2. `https://github.com/MisterShini/ha-heizomat-modbus` mit der Kategorie **Integration** hinzufügen.
 3. **Heizomat Heizung (Heizocontrol TP20)** herunterladen und Home Assistant neu starten.
 
 ### Einrichtung
