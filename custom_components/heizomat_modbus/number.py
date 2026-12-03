@@ -22,6 +22,8 @@ from .const import (
 )
 from .entity import HeizomatEntity
 
+PARALLEL_UPDATES = 1
+
 BOILER_SETPOINT_DESCRIPTION = NumberEntityDescription(
     key="boiler_setpoint_override",
     translation_key="boiler_setpoint_override",
@@ -75,6 +77,7 @@ class HeizomatBoilerSetpointNumber(HeizomatEntity, NumberEntity):
             "write_enabled": self.coordinator.write_enabled,
             "override_active": bool(raw_41),
             "effective_boiler_setpoint": self.coordinator.data.raw.get(40),
+            "hint": "0 °C = Automatik der Heizung (keine Vorgabe); 1–95 °C = Wunsch-Kesseltemperatur",
         }
 
     async def async_set_native_value(self, value: float) -> None:

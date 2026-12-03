@@ -1,5 +1,5 @@
 {
-  "name": "Heizomat Heizocontrol TP20 (Modbus)",
+  "name": "Heizomat Heizung (Heizocontrol TP20)",
   "render_readme": true,
   "homeassistant": "2024.12.0"
 }

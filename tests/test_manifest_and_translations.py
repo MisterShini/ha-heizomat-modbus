@@ -1,9 +1,11 @@
-"""Validation tests for manifest.json, hacs.json, icons.json, and translations."""
+"""Quality-scale, manifest, brand assets, platform, and translation tests."""
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
+import struct
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -37,12 +39,35 @@ class TestManifestAndTranslations(unittest.TestCase):
         self.assertEqual(keys[:2], ["domain", "name"])
         self.assertEqual(keys[2:], sorted(keys[2:]))
         self.assertEqual(manifest["domain"], "heizomat_modbus")
-        self.assertEqual(manifest["version"], "1.1.0")
+        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(manifest["categories"], ["climate.thermostats_heating"])
         self.assertTrue(manifest["config_flow"])
         self.assertTrue(isinstance(manifest.get("dhcp"), list) and len(manifest["dhcp"]) >= 3)
         self.assertEqual(manifest["iot_class"], "local_polling")
         self.assertEqual(manifest["integration_type"], "device")
         self.assertEqual(manifest["requirements"], [])
+
+    def test_brand_icons_present_and_valid_png(self) -> None:
+        expected_sizes = {"icon.png": (256, 256), "icon@2x.png": (512, 512)}
+        for filename, (exp_w, exp_h) in expected_sizes.items():
+            icon_path = COMP_DIR / "brand" / filename
+            self.assertTrue(icon_path.is_file(), f"Missing brand icon: {icon_path}")
+            data = icon_path.read_bytes()
+            self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+            width, height = struct.unpack(">II", data[16:24])
+            self.assertEqual((width, height), (exp_w, exp_h))
+
+    def test_parallel_updates_defined_on_all_platforms(self) -> None:
+        for mod_name in ("sensor.py", "binary_sensor.py", "switch.py", "number.py"):
+            tree = ast.parse((COMP_DIR / mod_name).read_text(encoding="utf-8"))
+            assigned = {
+                target.id
+                for node in tree.body
+                if isinstance(node, ast.Assign)
+                for target in node.targets
+                if isinstance(target, ast.Name)
+            }
+            self.assertIn("PARALLEL_UPDATES", assigned, f"Missing PARALLEL_UPDATES in {mod_name}")
 
     def test_hacs_json(self) -> None:
         hacs = json.loads((REPO_ROOT / "hacs.json").read_text(encoding="utf-8"))
@@ -53,7 +78,7 @@ class TestManifestAndTranslations(unittest.TestCase):
         icons = json.loads((COMP_DIR / "icons.json").read_text(encoding="utf-8"))
         self.assertIn("entity", icons)
 
-    def test_translations_match_strings(self) -> None:
+    def test_translations_match_strings_and_exceptions(self) -> None:
         strings = json.loads((COMP_DIR / "strings.json").read_text(encoding="utf-8"))
         en = json.loads((COMP_DIR / "translations" / "en.json").read_text(encoding="utf-8"))
         de = json.loads((COMP_DIR / "translations" / "de.json").read_text(encoding="utf-8"))
@@ -61,6 +86,16 @@ class TestManifestAndTranslations(unittest.TestCase):
         expected = _leaf_keys(strings)
         self.assertEqual(_leaf_keys(en), expected)
         self.assertEqual(_leaf_keys(de), expected)
+
+        # Ensure exception translations match coordinator keys
+        self.assertIn("exceptions", strings)
+        for exc_key in ("communication_error", "write_locked", "setpoint_out_of_range", "write_failed"):
+            self.assertIn(exc_key, strings["exceptions"])
+
+        # Ensure coordinator uses translation_key rather than hardcoded English strings
+        coord_src = (COMP_DIR / "coordinator.py").read_text(encoding="utf-8")
+        self.assertIn("translation_domain=DOMAIN", coord_src)
+        self.assertIn("ServiceValidationError", coord_src)
 
 
 if __name__ == "__main__":

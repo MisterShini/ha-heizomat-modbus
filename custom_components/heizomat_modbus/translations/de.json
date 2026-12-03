@@ -2,109 +2,145 @@
   "config": {
     "step": {
       "user": {
-        "title": "Mit Heizomat Heizocontrol TP20 verbinden",
-        "description": "Gib nur die IP-Adresse deiner Heizung ein (Port 502 / IXRouter3 2701, Slave 1 und 15 s werden automatisch erkannt) — oder lasse das Feld leer für einen automatischen Netzwerk-Scan.",
+        "title": "Heizomat Heizung verbinden",
+        "description": "Verbindet deine Heizomat Hackschnitzel-/Biomasseheizung (Heizocontrol TP20) lokal im Heimnetz – ganz ohne Cloud. Die Heizung startet sicher im reinen Lesemodus. Normalerweise genügt die IP-Adresse; lasse das Feld leer für eine automatische Suche im Heimnetz.",
         "data": {
-          "host": "Host / IP-Adresse (optional: leer = Auto-Suche im Netz)"
+          "host": "IP-Adresse der Heizung (optional)"
+        },
+        "data_description": {
+          "host": "Steht in deinem Router (z. B. FRITZ!Box) oder am Heizungs-Touchscreen unter Netzwerk. Leer lassen = automatische Suche im lokalen Netzwerk."
         },
         "sections": {
           "advanced": {
-            "name": "Erweiterte Einstellungen (Standardwerte vorbelegt)",
+            "name": "Erweiterte Einstellungen (nur bei Sonderfällen nötig)",
+            "description": "Für den Standardfall deiner Heizomat-Anlage kannst du alle Werte einfach so lassen.",
             "data": {
-              "name": "Gerätename",
-              "port": "Modbus-TCP-Port (0 = Auto-Erkennung 502 / 2701)",
-              "slave": "Modbus-Slave / Unit-ID",
-              "scan_interval": "Abfrageintervall (Sekunden)"
+              "name": "Anzeigename in Home Assistant",
+              "port": "Netzwerk-Port (0 = automatisch erkennen)",
+              "slave": "Geräte-ID am Bus (Standard: 1)",
+              "scan_interval": "Aktualisierung alle … Sekunden"
+            },
+            "data_description": {
+              "name": "Name des Heizungs-Geräts und seiner Sensoren.",
+              "port": "Bei 0 prüft Home Assistant automatisch die direkte Verbindung (502) sowie das Heizomat-Gateway IXRouter3 (2701).",
+              "slave": "Interne Adressnummer der Steuerung (1–247). Bei Heizomat-Kesseln immer 1, außer mehrere Kessel teilen sich denselben Umsetzer.",
+              "scan_interval": "Wie oft frische Temperaturen und Meldungen abgeholt werden (mind. 2 Sek., Standard: 15 Sek.)."
             }
           }
         }
       },
       "pick_device": {
-        "title": "Gefundene Heizomat TP20 Steuerungen",
-        "description": "Wähle die gefundene Heizungssteuerung zum Hinzufügen aus.",
+        "title": "Heizomat Heizung gefunden",
+        "description": "Wähle deine gefundene Heizungssteuerung aus, um sie sicher im Lesemodus hinzuzufügen.",
         "data": {
-          "selected_device": "Heizomat Steuerung"
+          "selected_device": "Gefundene Heizung"
+        },
+        "data_description": {
+          "selected_device": "Erkannte IP-Adresse, Verbindungsart und aktuelle Kesseltemperatur."
         }
       },
       "dhcp_confirm": {
-        "title": "Heizomat TP20 erkannt",
-        "description": "Eine Heizocontrol TP20 wurde unter `{host}:{port}` erkannt (aktuelle Kesseltemperatur: {boiler_temp} °C). Im sicheren Lesemodus hinzufügen?"
+        "title": "Heizomat Heizung entdeckt",
+        "description": "Unter `{host}:{port}` wurde eine Heizomat-Heizung erkannt (aktuelle Kesseltemperatur: {boiler_temp} °C). Sicher im reinen Lesemodus hinzufügen? Es werden keine Einstellungen an deiner Heizung verändert."
       },
       "reconfigure": {
-        "title": "Heizomat TP20 Verbindung ändern",
-        "description": "Modbus-TCP-Host, Port (0 = Auto-Erkennung) oder Unit-ID aktualisieren.",
+        "title": "Verbindung zur Heizung ändern",
+        "description": "Passe die Netzwerk-Adresse an, falls die Heizung im Router eine neue IP bekommen hat.",
         "data": {
-          "host": "Host / IP-Adresse",
-          "port": "Modbus-TCP-Port (0 = Auto-Erkennung 502 / 2701)",
-          "slave": "Modbus-Slave / Unit-ID"
+          "host": "IP-Adresse der Heizung",
+          "port": "Netzwerk-Port (0 = automatisch)",
+          "slave": "Geräte-ID am Bus (Standard: 1)"
+        },
+        "data_description": {
+          "host": "Neue IP-Adresse der Heizung bzw. des IXRouter3-Gateways.",
+          "port": "0 belassen für automatische Erkennung (502 oder 2701).",
+          "slave": "Bei Standard-Heizomat-Anlagen immer 1."
         }
       }
     },
     "error": {
-      "cannot_connect": "Unter dieser Adresse/Port antwortet keine gültige Heizocontrol TP20.",
-      "no_devices_found": "Keine Heizocontrol TP20 beim lokalen Subnetz-Scan gefunden. Bei separatem VLAN bitte die IP-Adresse direkt eingeben.",
-      "unknown": "Unerwarteter Fehler aufgetreten."
+      "cannot_connect": "Unter dieser Adresse antwortet keine Heizomat TP20 Heizung. Bitte IP-Adresse prüfen und sicherstellen, dass Home Assistant dieses Netzwerk erreichen darf.",
+      "no_devices_found": "Keine Heizomat Heizung bei der automatischen Suche gefunden. Falls die Heizung in einem getrennten IoT-Netz/VLAN hängt, bitte oben direkt ihre IP-Adresse eintragen.",
+      "unknown": "Es ist ein unerwarteter Fehler aufgetreten."
     },
     "abort": {
-      "already_configured": "Diese Heizocontrol TP20 ist bereits eingerichtet.",
-      "not_heizomat": "Das gefundene Netzwerkgerät ist keine Heizocontrol TP20 Modbus-Steuerung.",
-      "unique_id_mismatch": "Die geänderten Verbindungsdaten passen nicht zum konfigurierten Gerät.",
-      "unknown": "Unerwarteter Fehler aufgetreten."
+      "already_configured": "Diese Heizomat Heizung ist bereits eingerichtet.",
+      "not_heizomat": "Das erkannte Netzwerkgerät ist keine Heizomat Heizocontrol TP20 Steuerung.",
+      "unique_id_mismatch": "Die geänderte Adresse gehört zu einem anderen Gerät als ursprünglich eingerichtet.",
+      "unknown": "Es ist ein unerwarteter Fehler aufgetreten."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Heizomat TP20 Optionen",
-        "description": "Abfrageintervall und Sollwert-Wiederholung anpassen (der Schreibzugriff selbst wird jederzeit live über den Konfigurations-Schalter entsperrt/gesperrt).",
+        "title": "Heizomat Einstellungen",
+        "description": "Lege fest, wie oft Messwerte aktualisiert werden. Ob du die Kesseltemperatur über Home Assistant ändern darfst, schaltest du jederzeit direkt über den Freigabe-Schalter auf der Geräteseite um.",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)",
-          "reapply_setpoint": "Aktive Modbus-Solltemperatur bei Reset automatisch neu senden"
+          "scan_interval": "Aktualisierung alle … Sekunden",
+          "reapply_setpoint": "Eigene Zieltemperatur nach Heizungs-Neustart beibehalten"
+        },
+        "data_description": {
+          "scan_interval": "Abstand zwischen zwei Abfragen (2–300 Sek., empfohlen: 15 Sek.).",
+          "reapply_setpoint": "Die TP20-Steuerung vergisst eine extern gesetzte Kesseltemperatur nach jedem Neustart oder Stromausfall. Wenn aktiv (und der Freigabe-Schalter an ist), sendet Home Assistant deinen Wunschwert automatisch erneut."
         }
       }
+    }
+  },
+  "exceptions": {
+    "communication_error": {
+      "message": "Keine Daten von der Heizomat Heizung erhalten: {error}"
+    },
+    "write_locked": {
+      "message": "Schreibschutz aktiv: Bitte schalte zuerst den Schalter „Zieltemperatur-Steuerung freigeben“ am Heizomat-Gerät ein."
+    },
+    "setpoint_out_of_range": {
+      "message": "Die Zieltemperatur {value} °C liegt außerhalb des erlaubten Bereichs ({min}–{max} °C)."
+    },
+    "write_failed": {
+      "message": "Die neue Zieltemperatur konnte nicht an die Heizomat Heizung übertragen werden: {error}"
     }
   },
   "entity": {
     "sensor": {
       "boiler_temperature": { "name": "Kesseltemperatur" },
-      "boiler_setpoint": { "name": "Kesselsolltemperatur" },
+      "boiler_setpoint": { "name": "Aktive Kessel-Solltemperatur" },
       "boiler_power": { "name": "Kesselleistung" },
       "flue_gas_temperature": { "name": "Abgastemperatur" },
       "return_temperature": { "name": "Rücklauftemperatur" },
-      "return_mixer_temperature": { "name": "Rücklauftemperatur Mischer" },
-      "residual_oxygen": { "name": "Restsauerstoff" },
+      "return_mixer_temperature": { "name": "Rücklauftemperatur (Mischer)" },
+      "residual_oxygen": { "name": "Restsauerstoff (O₂)" },
       "draft_pressure": { "name": "Unterdruck" },
       "primary_fan_1": { "name": "Primärgebläse 1" },
       "primary_fan_2": { "name": "Primärgebläse 2" },
       "secondary_fan_1": { "name": "Sekundärgebläse 1" },
-      "exhaust_fan_1": { "name": "Rauchgasgebläse 1" },
-      "exhaust_fan_2": { "name": "Rauchgasgebläse 2" },
-      "feed_cycle_time": { "name": "Einschub Takt" },
+      "exhaust_fan_1": { "name": "Saugzuggebläse 1" },
+      "exhaust_fan_2": { "name": "Saugzuggebläse 2" },
+      "feed_cycle_time": { "name": "Einschub Laufzeit" },
       "feed_pause_time": { "name": "Einschub Pause" },
       "boiler_pump": { "name": "Kesselkreispumpe" },
       "buffer_sensor_count": { "name": "Anzahl Pufferfühler" },
-      "buffer_temperature_1": { "name": "Puffertemperatur 1 (oben)" },
-      "buffer_temperature_2": { "name": "Puffertemperatur 2" },
-      "buffer_temperature_3": { "name": "Puffertemperatur 3" },
-      "buffer_temperature_4": { "name": "Puffertemperatur 4" },
-      "buffer_temperature_5": { "name": "Puffertemperatur 5" },
-      "buffer_temperature_6": { "name": "Puffertemperatur 6" },
-      "buffer_temperature_7": { "name": "Puffertemperatur 7" },
-      "buffer_temperature_8": { "name": "Puffertemperatur 8 (unten)" },
+      "buffer_temperature_1": { "name": "Puffer 1 (oben)" },
+      "buffer_temperature_2": { "name": "Puffer 2" },
+      "buffer_temperature_3": { "name": "Puffer 3" },
+      "buffer_temperature_4": { "name": "Puffer 4" },
+      "buffer_temperature_5": { "name": "Puffer 5" },
+      "buffer_temperature_6": { "name": "Puffer 6" },
+      "buffer_temperature_7": { "name": "Puffer 7" },
+      "buffer_temperature_8": { "name": "Puffer 8 (unten)" },
       "buffer_charge_level": { "name": "Puffer Ladezustand" },
       "outside_temperature": { "name": "Außentemperatur" },
       "outside_temperature_average": { "name": "Mittlere Außentemperatur" },
-      "heating_circuit_1_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 1" },
-      "heating_circuit_2_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 2" },
-      "heating_circuit_3_flow_temperature": { "name": "Vorlauftemperatur Heizkreis 3" },
-      "dhw_temperature": { "name": "Boilertemperatur" },
-      "solar_collector_temperature": { "name": "Solar Kollektortemperatur" },
-      "solar_storage_temperature": { "name": "Solar Speichertemperatur" },
-      "solar_return_temperature": { "name": "Solar Rücklauftemperatur" },
-      "solar_flow_temperature": { "name": "Solar Vorlauftemperatur" },
-      "particle_separator_voltage_setpoint": { "name": "Partikelabscheider Sollwert Spannung" },
-      "particle_separator_voltage": { "name": "Partikelabscheider Istwert Spannung" },
-      "particle_separator_current": { "name": "Partikelabscheider Istwert Strom" },
+      "heating_circuit_1_flow_temperature": { "name": "Heizkreis 1 Vorlauf" },
+      "heating_circuit_2_flow_temperature": { "name": "Heizkreis 2 Vorlauf" },
+      "heating_circuit_3_flow_temperature": { "name": "Heizkreis 3 Vorlauf" },
+      "dhw_temperature": { "name": "Warmwasser (Boiler)" },
+      "solar_collector_temperature": { "name": "Solar Kollektor" },
+      "solar_storage_temperature": { "name": "Solar Speicher" },
+      "solar_return_temperature": { "name": "Solar Rücklauf" },
+      "solar_flow_temperature": { "name": "Solar Vorlauf" },
+      "particle_separator_voltage_setpoint": { "name": "Partikelabscheider Soll-Spannung" },
+      "particle_separator_voltage": { "name": "Partikelabscheider Ist-Spannung" },
+      "particle_separator_current": { "name": "Partikelabscheider Strom" },
       "operating_state_code": { "name": "Betriebszustand Code" },
       "active_errors": { "name": "Aktive Fehler" },
       "active_faults": { "name": "Aktive Störungen" },
@@ -116,8 +152,8 @@
           "maintenance": "Wartung",
           "continuous": "Dauerbetrieb",
           "ignition": "Zündbetrieb",
-          "dhw": "Boilerbetrieb",
-          "maintenance_rgg": "Wartung mit RGG",
+          "dhw": "Warmwasserbetrieb",
+          "maintenance_rgg": "Wartung (Saugzug ein)",
           "unknown_state": "Unbekannt"
         }
       },
@@ -127,7 +163,7 @@
           "maintenance": "Wartung",
           "start": "Start",
           "end_start": "Ende Start",
-          "manual_ignition": "Hand Zünden",
+          "manual_ignition": "Hand-Zünden",
           "start_ignition": "Start Zündung",
           "fill_burner": "Brenner füllen",
           "ignition_feed": "Zündeinschub",
@@ -136,18 +172,18 @@
           "ignited": "Gezündet",
           "ignition_failed": "Nicht gezündet",
           "ember_bed": "Glutbettbildung",
-          "load_operation": "Lastbetrieb",
+          "load_operation": "Heizbetrieb (Lastbetrieb)",
           "partial_load": "Teillast",
           "full_load": "Volllast",
-          "hold_flame": "Erhaltungsflamme",
-          "hold_flame_draft": "EF Saugzugvorlauf",
-          "hold_flame_feed": "EF Takt",
-          "fan_afterrun": "Gebläsenachlauf",
-          "fan_afterrun_flue": "Gebläsenachlauf AT",
-          "pause_ignition": "Pause Zündbetrieb",
-          "pause_dhw": "Pause Boilerbetrieb",
-          "fault": "Störung / Türschalter",
-          "maintenance_rgg": "Wartung mit RGG",
+          "hold_flame": "Gluterhaltung",
+          "hold_flame_draft": "Gluterhaltung (Saugzug)",
+          "hold_flame_feed": "Gluterhaltung (Takt)",
+          "fan_afterrun": "Ausbrand / Gebläsenachlauf",
+          "fan_afterrun_flue": "Ausbrand (abgekühlt)",
+          "pause_ignition": "Bereitschaft (Zündbetrieb)",
+          "pause_dhw": "Bereitschaft (Warmwasser)",
+          "fault": "Störung / Tür offen",
+          "maintenance_rgg": "Wartung (Saugzug ein)",
           "unknown_state": "Unbekannt"
         }
       },
@@ -155,7 +191,7 @@
         "name": "Puffer Betriebsart",
         "state": {
           "off": "Aus",
-          "auto": "Auto",
+          "auto": "Automatik",
           "frost_protection": "Frostschutz",
           "unknown_state": "Unbekannt"
         }
@@ -163,8 +199,8 @@
       "buffer_state": {
         "name": "Puffer Betriebszustand",
         "state": {
-          "discharging": "Entladen",
-          "charging": "Laden",
+          "discharging": "Entlädt (Wärmeabgabe)",
+          "charging": "Lädt (Kessel heizt)",
           "unknown_state": "Unbekannt"
         }
       },
@@ -178,21 +214,21 @@
       }
     },
     "binary_sensor": {
-      "problem": { "name": "Störung / Problem" },
+      "problem": { "name": "Störung / Alarm" },
       "error_active": { "name": "Fehler aktiv" },
-      "fault_active": { "name": "Störung aktiv" },
+      "fault_active": { "name": "Tür-/Zugstörung aktiv" },
       "warning_active": { "name": "Warnung aktiv" },
       "fan_warning_active": { "name": "Gebläsewarnung aktiv" },
-      "door_switch": { "name": "Türschalter" },
-      "bunker_empty": { "name": "Bunker leer" },
-      "buffer_charging": { "name": "Puffer lädt" },
-      "burner_active": { "name": "Brenner aktiv" }
+      "door_switch": { "name": "Kesseltür offen" },
+      "bunker_empty": { "name": "Hackschnitzelbunker leer" },
+      "buffer_charging": { "name": "Puffer wird geladen" },
+      "burner_active": { "name": "Brenner läuft" }
     },
     "switch": {
-      "boiler_setpoint_write_enable": { "name": "Schreibzugriff Kesselsolltemperatur" }
+      "boiler_setpoint_write_enable": { "name": "Zieltemperatur-Steuerung freigeben" }
     },
     "number": {
-      "boiler_setpoint_override": { "name": "Kesselsolltemperatur (Modbus-Vorgabe)" }
+      "boiler_setpoint_override": { "name": "Wunsch-Kesseltemperatur (0 °C = Automatik)" }
     }
   }
 }

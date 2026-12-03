@@ -14,6 +14,8 @@ from . import HeizomatConfigEntry
 from .const import REG_WRITE_BOILER_SETPOINT
 from .entity import HeizomatEntity
 
+PARALLEL_UPDATES = 0
+
 WRITE_ENABLE_DESCRIPTION = SwitchEntityDescription(
     key="boiler_setpoint_write_enable",
     translation_key="boiler_setpoint_write_enable",
@@ -51,6 +53,18 @@ class HeizomatWriteEnableSwitch(HeizomatEntity, SwitchEntity, RestoreEntity):
     @property
     def is_on(self) -> bool:
         return self.coordinator.write_enabled
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self.is_on:
+            return {
+                "mode": "unlocked",
+                "hint": "0 °C = Automatik der Heizung; 1–95 °C = eigene Zieltemperatur",
+            }
+        return {
+            "mode": "read_only",
+            "hint": "Schreibschutz aktiv – es werden keine Werte an die Heizung gesendet",
+        }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Unlock boiler setpoint number entity for Modbus FC 06 writes."""

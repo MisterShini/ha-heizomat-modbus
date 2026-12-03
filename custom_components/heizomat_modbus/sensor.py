@@ -35,6 +35,8 @@ from .const import (
 from .decoder import HeizomatData, decode_numeric
 from .entity import HeizomatEntity
 
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class HeizomatNumericSensorDescription(SensorEntityDescription):

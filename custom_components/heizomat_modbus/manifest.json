@@ -1,6 +1,7 @@
 {
   "domain": "heizomat_modbus",
-  "name": "Heizomat Heizocontrol TP20 (Modbus)",
+  "name": "Heizomat Heizung (Heizocontrol TP20)",
+  "categories": ["climate.thermostats_heating"],
   "codeowners": ["@RapsM"],
   "config_flow": true,
   "dhcp": [
@@ -15,5 +16,5 @@
   "issue_tracker": "https://github.com/RapsM/ha-heizomat-modbus/issues",
   "loggers": ["custom_components.heizomat_modbus"],
   "requirements": [],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

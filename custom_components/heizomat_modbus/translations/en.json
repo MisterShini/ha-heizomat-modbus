@@ -2,109 +2,145 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Heizomat Heizocontrol TP20",
-        "description": "Enter your boiler IP address (port 502 / IXRouter3 2701, slave 1, 15s are detected automatically) — or leave empty to scan your local network for Heizomat controllers.",
+        "title": "Connect Heizomat boiler",
+        "description": "Connect your Heizomat woodchip/biomass boiler (Heizocontrol TP20) locally without any cloud service. It starts safely in read-only mode. Only the IP address is normally needed — leave it blank to scan your local network automatically.",
         "data": {
-          "host": "Host / IP address (optional: leave empty for auto-scan)"
+          "host": "Boiler IP address (optional)"
+        },
+        "data_description": {
+          "host": "Find the IP in your router (e.g. FRITZ!Box) or on the boiler touch panel under Network. Leave empty to search the local network automatically."
         },
         "sections": {
           "advanced": {
-            "name": "Advanced settings (standard defaults apply)",
+            "name": "Advanced settings (only needed for special setups)",
+            "description": "For a standard Heizomat boiler, you can leave all defaults unchanged.",
             "data": {
-              "name": "Device name",
-              "port": "Modbus TCP port (0 = auto-detect 502 / 2701)",
-              "slave": "Modbus slave / unit ID",
-              "scan_interval": "Polling interval (seconds)"
+              "name": "Display name in Home Assistant",
+              "port": "Network port (0 = automatic)",
+              "slave": "Boiler bus ID (standard: 1)",
+              "scan_interval": "Refresh interval (seconds)"
+            },
+            "data_description": {
+              "name": "Name shown for the heating device and its sensors.",
+              "port": "0 automatically checks direct connection (502) and the Heizomat IXRouter3 gateway (2701).",
+              "slave": "Internal controller address (1–247). Always 1 on Heizomat boilers unless multiple boilers share one converter.",
+              "scan_interval": "How often Home Assistant reads fresh temperatures and status values (minimum 2 s, default 15 s)."
             }
           }
         }
       },
       "pick_device": {
-        "title": "Discovered Heizomat TP20 Controllers",
-        "description": "Select the discovered boiler controller to add to Home Assistant.",
+        "title": "Heizomat boilers found",
+        "description": "Choose the discovered boiler controller to add safely in read-only mode.",
         "data": {
-          "selected_device": "Heizomat controller"
+          "selected_device": "Discovered boiler"
+        },
+        "data_description": {
+          "selected_device": "Detected IP address, connection type, and live boiler temperature."
         }
       },
       "dhcp_confirm": {
-        "title": "Heizomat TP20 Discovered",
-        "description": "A Heizocontrol TP20 controller was discovered at `{host}:{port}` (current boiler temperature: {boiler_temp} °C). Add it in read-only default mode?"
+        "title": "Heizomat boiler discovered",
+        "description": "A Heizomat heating controller was discovered at `{host}:{port}` (current boiler temperature: {boiler_temp} °C). Add it safely in read-only mode? No values on your boiler will be changed."
       },
       "reconfigure": {
-        "title": "Reconfigure Heizomat TP20 connection",
-        "description": "Update the Modbus TCP host, port (0 = auto-detect), or unit ID.",
+        "title": "Update Heizomat connection",
+        "description": "Change the network address of your heating controller if its IP changed in your router.",
         "data": {
-          "host": "Host / IP address",
-          "port": "Modbus TCP port (0 = auto-detect 502 / 2701)",
-          "slave": "Modbus slave / unit ID"
+          "host": "Boiler IP address",
+          "port": "Network port (0 = automatic)",
+          "slave": "Boiler bus ID (standard: 1)"
+        },
+        "data_description": {
+          "host": "New IP address or hostname of the boiler or IXRouter3 gateway.",
+          "port": "Leave 0 for automatic detection (502 or 2701).",
+          "slave": "Always 1 for standard Heizomat TP20 boilers."
         }
       }
     },
     "error": {
-      "cannot_connect": "No valid Heizocontrol TP20 responded at the given address/port.",
-      "no_devices_found": "No Heizocontrol TP20 controller found during local subnet scan. Enter the IP address manually (e.g. for cross-VLAN setups).",
-      "unknown": "Unexpected error occurred."
+      "cannot_connect": "Could not reach a Heizomat TP20 boiler at this address. Please check the IP address and ensure Home Assistant is allowed to access the boiler's network.",
+      "no_devices_found": "No Heizomat boiler found in the local network scan. If your boiler lives in a separate IoT network/VLAN, enter its IP address directly above.",
+      "unknown": "An unexpected error occurred."
     },
     "abort": {
-      "already_configured": "This Heizocontrol TP20 controller is already configured.",
-      "not_heizomat": "The discovered network device is not a Heizocontrol TP20 Modbus controller.",
-      "unique_id_mismatch": "The updated connection details do not match the configured device.",
-      "unknown": "Unexpected error occurred."
+      "already_configured": "This Heizomat boiler is already connected.",
+      "not_heizomat": "The found network device is not a Heizomat Heizocontrol TP20 controller.",
+      "unique_id_mismatch": "The new address points to a different device ID than originally configured.",
+      "unknown": "An unexpected error occurred."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Heizomat TP20 Options",
-        "description": "Adjust polling interval and volatile setpoint behavior (write access itself is toggled live via the config switch entity).",
+        "title": "Heizomat Options",
+        "description": "Adjust how often readings update. Optional write access for changing the target boiler temperature is toggled anytime via the configuration switch entity on the device page.",
         "data": {
-          "scan_interval": "Polling interval (seconds)",
-          "reapply_setpoint": "Automatically re-send active Modbus setpoint if reset by controller"
+          "scan_interval": "Refresh interval (seconds)",
+          "reapply_setpoint": "Keep custom target temperature after a boiler restart"
+        },
+        "data_description": {
+          "scan_interval": "How often Home Assistant fetches updated temperatures (2–300 s, recommended: 15 s).",
+          "reapply_setpoint": "The boiler resets remote target temperatures when restarted or after a power cut. When enabled (and unlocked), Home Assistant automatically restores your last chosen value."
         }
       }
+    }
+  },
+  "exceptions": {
+    "communication_error": {
+      "message": "Could not read data from the Heizomat boiler: {error}"
+    },
+    "write_locked": {
+      "message": "Write protection is active. Turn on the \"Unlock target temperature control\" switch on the Heizomat device before changing the boiler temperature."
+    },
+    "setpoint_out_of_range": {
+      "message": "Target temperature {value} °C is outside the allowed range ({min}–{max} °C)."
+    },
+    "write_failed": {
+      "message": "Could not send the new target temperature to the Heizomat boiler: {error}"
     }
   },
   "entity": {
     "sensor": {
       "boiler_temperature": { "name": "Boiler temperature" },
-      "boiler_setpoint": { "name": "Boiler setpoint" },
-      "boiler_power": { "name": "Boiler power" },
+      "boiler_setpoint": { "name": "Active boiler target temperature" },
+      "boiler_power": { "name": "Boiler output" },
       "flue_gas_temperature": { "name": "Flue gas temperature" },
       "return_temperature": { "name": "Return temperature" },
-      "return_mixer_temperature": { "name": "Return mixer temperature" },
-      "residual_oxygen": { "name": "Residual oxygen" },
+      "return_mixer_temperature": { "name": "Return temperature (mixer)" },
+      "residual_oxygen": { "name": "Residual oxygen (O₂)" },
       "draft_pressure": { "name": "Combustion draft" },
-      "primary_fan_1": { "name": "Primary fan 1" },
-      "primary_fan_2": { "name": "Primary fan 2" },
-      "secondary_fan_1": { "name": "Secondary fan 1" },
+      "primary_fan_1": { "name": "Primary air fan 1" },
+      "primary_fan_2": { "name": "Primary air fan 2" },
+      "secondary_fan_1": { "name": "Secondary air fan 1" },
       "exhaust_fan_1": { "name": "Exhaust fan 1" },
       "exhaust_fan_2": { "name": "Exhaust fan 2" },
-      "feed_cycle_time": { "name": "Feed cycle time" },
-      "feed_pause_time": { "name": "Feed pause time" },
-      "boiler_pump": { "name": "Boiler circuit pump" },
-      "buffer_sensor_count": { "name": "Buffer sensor count" },
-      "buffer_temperature_1": { "name": "Buffer temperature 1 (top)" },
-      "buffer_temperature_2": { "name": "Buffer temperature 2" },
-      "buffer_temperature_3": { "name": "Buffer temperature 3" },
-      "buffer_temperature_4": { "name": "Buffer temperature 4" },
-      "buffer_temperature_5": { "name": "Buffer temperature 5" },
-      "buffer_temperature_6": { "name": "Buffer temperature 6" },
-      "buffer_temperature_7": { "name": "Buffer temperature 7" },
-      "buffer_temperature_8": { "name": "Buffer temperature 8 (bottom)" },
-      "buffer_charge_level": { "name": "Buffer state of charge" },
+      "feed_cycle_time": { "name": "Auger feed run time" },
+      "feed_pause_time": { "name": "Auger feed pause time" },
+      "boiler_pump": { "name": "Boiler charging pump" },
+      "buffer_sensor_count": { "name": "Buffer tank sensor count" },
+      "buffer_temperature_1": { "name": "Buffer tank 1 (top)" },
+      "buffer_temperature_2": { "name": "Buffer tank 2" },
+      "buffer_temperature_3": { "name": "Buffer tank 3" },
+      "buffer_temperature_4": { "name": "Buffer tank 4" },
+      "buffer_temperature_5": { "name": "Buffer tank 5" },
+      "buffer_temperature_6": { "name": "Buffer tank 6" },
+      "buffer_temperature_7": { "name": "Buffer tank 7" },
+      "buffer_temperature_8": { "name": "Buffer tank 8 (bottom)" },
+      "buffer_charge_level": { "name": "Buffer charge level" },
       "outside_temperature": { "name": "Outside temperature" },
       "outside_temperature_average": { "name": "Average outside temperature" },
-      "heating_circuit_1_flow_temperature": { "name": "Heating circuit 1 flow temperature" },
-      "heating_circuit_2_flow_temperature": { "name": "Heating circuit 2 flow temperature" },
-      "heating_circuit_3_flow_temperature": { "name": "Heating circuit 3 flow temperature" },
-      "dhw_temperature": { "name": "DHW tank temperature" },
+      "heating_circuit_1_flow_temperature": { "name": "Heating circuit 1 flow" },
+      "heating_circuit_2_flow_temperature": { "name": "Heating circuit 2 flow" },
+      "heating_circuit_3_flow_temperature": { "name": "Heating circuit 3 flow" },
+      "dhw_temperature": { "name": "Hot water tank" },
       "solar_collector_temperature": { "name": "Solar collector temperature" },
-      "solar_storage_temperature": { "name": "Solar storage temperature" },
+      "solar_storage_temperature": { "name": "Solar tank temperature" },
       "solar_return_temperature": { "name": "Solar return temperature" },
       "solar_flow_temperature": { "name": "Solar flow temperature" },
-      "particle_separator_voltage_setpoint": { "name": "Particle separator voltage setpoint" },
-      "particle_separator_voltage": { "name": "Particle separator voltage" },
-      "particle_separator_current": { "name": "Particle separator current" },
+      "particle_separator_voltage_setpoint": { "name": "Particle filter target voltage" },
+      "particle_separator_voltage": { "name": "Particle filter actual voltage" },
+      "particle_separator_current": { "name": "Particle filter current" },
       "operating_state_code": { "name": "Operating state code" },
       "active_errors": { "name": "Active errors" },
       "active_faults": { "name": "Active faults" },
@@ -115,9 +151,9 @@
         "state": {
           "maintenance": "Maintenance",
           "continuous": "Continuous",
-          "ignition": "Ignition mode",
-          "dhw": "DHW mode",
-          "maintenance_rgg": "Maintenance with exhaust fan",
+          "ignition": "Auto ignition",
+          "dhw": "Hot water priority",
+          "maintenance_rgg": "Maintenance (exhaust fan on)",
           "unknown_state": "Unknown"
         }
       },
@@ -125,29 +161,29 @@
         "name": "Operating state",
         "state": {
           "maintenance": "Maintenance",
-          "start": "Start",
-          "end_start": "End start",
+          "start": "Starting",
+          "end_start": "Start complete",
           "manual_ignition": "Manual ignition",
-          "start_ignition": "Start ignition",
-          "fill_burner": "Fill burner",
+          "start_ignition": "Starting ignition",
+          "fill_burner": "Filling burner",
           "ignition_feed": "Ignition feed",
           "preheat": "Preheating",
           "igniting": "Igniting",
           "ignited": "Ignited",
           "ignition_failed": "Ignition failed",
-          "ember_bed": "Ember bed formation",
-          "load_operation": "Load operation",
-          "partial_load": "Partial load",
-          "full_load": "Full load",
-          "hold_flame": "Hold flame",
-          "hold_flame_draft": "Hold flame draft pre-run",
-          "hold_flame_feed": "Hold flame feed",
-          "fan_afterrun": "Fan after-run",
-          "fan_afterrun_flue": "Fan after-run (flue temp)",
-          "pause_ignition": "Pause ignition mode",
-          "pause_dhw": "Pause DHW mode",
+          "ember_bed": "Building ember bed",
+          "load_operation": "Heating (load operation)",
+          "partial_load": "Heating (partial load)",
+          "full_load": "Heating (full load)",
+          "hold_flame": "Ember hold",
+          "hold_flame_draft": "Ember hold (draft pre-run)",
+          "hold_flame_feed": "Ember hold (feed pulse)",
+          "fan_afterrun": "Burnout / fan after-run",
+          "fan_afterrun_flue": "Burnout (flue cooled)",
+          "pause_ignition": "Standby (auto ignition)",
+          "pause_dhw": "Standby (hot water mode)",
           "fault": "Fault / Door open",
-          "maintenance_rgg": "Maintenance with exhaust fan",
+          "maintenance_rgg": "Maintenance (exhaust fan on)",
           "unknown_state": "Unknown"
         }
       },
@@ -163,13 +199,13 @@
       "buffer_state": {
         "name": "Buffer state",
         "state": {
-          "discharging": "Discharging",
-          "charging": "Charging",
+          "discharging": "Supplying heat (discharging)",
+          "charging": "Charging from boiler",
           "unknown_state": "Unknown"
         }
       },
       "particle_separator_mode": {
-        "name": "Particle separator mode",
+        "name": "Particle filter mode",
         "state": {
           "off": "Off",
           "on": "On",
@@ -178,21 +214,21 @@
       }
     },
     "binary_sensor": {
-      "problem": { "name": "Problem" },
+      "problem": { "name": "Fault / Alarm" },
       "error_active": { "name": "Error active" },
-      "fault_active": { "name": "Fault active" },
+      "fault_active": { "name": "Door or draft fault" },
       "warning_active": { "name": "Warning active" },
       "fan_warning_active": { "name": "Fan warning active" },
-      "door_switch": { "name": "Door switch" },
-      "bunker_empty": { "name": "Bunker empty" },
+      "door_switch": { "name": "Boiler door open" },
+      "bunker_empty": { "name": "Fuel bunker empty" },
       "buffer_charging": { "name": "Buffer charging" },
-      "burner_active": { "name": "Burner active" }
+      "burner_active": { "name": "Burner running" }
     },
     "switch": {
-      "boiler_setpoint_write_enable": { "name": "Boiler setpoint write access" }
+      "boiler_setpoint_write_enable": { "name": "Unlock target temperature control" }
     },
     "number": {
-      "boiler_setpoint_override": { "name": "Boiler setpoint (Modbus override)" }
+      "boiler_setpoint_override": { "name": "Target boiler temperature (0 °C = Auto)" }
     }
   }
 }

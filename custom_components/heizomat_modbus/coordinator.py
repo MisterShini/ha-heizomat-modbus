@@ -7,7 +7,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -62,7 +62,11 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
         try:
             raw, unsupported = await self.client.async_read_all()
         except (HeizomatConnectionError, HeizomatModbusException) as err:
-            raise UpdateFailed(f"Error communicating with Heizomat TP20: {err}") from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="communication_error",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
         if (
             self.write_enabled
@@ -76,13 +80,13 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
                     REG_WRITE_BOILER_SETPOINT, self.desired_setpoint
                 )
                 raw[REG_WRITE_BOILER_SETPOINT] = self.desired_setpoint
-                _LOGGER.info(
+                _LOGGER.debug(
                     "Re-applied volatile boiler setpoint %s degC to register %s after controller reset",
                     self.desired_setpoint,
                     REG_WRITE_BOILER_SETPOINT,
                 )
             except (HeizomatConnectionError, HeizomatModbusException) as err:
-                _LOGGER.warning("Failed to re-apply boiler setpoint %s: %s", self.desired_setpoint, err)
+                _LOGGER.debug("Deferred re-applying boiler setpoint %s: %s", self.desired_setpoint, err)
 
         return decode_snapshot(raw, unsupported)
 
@@ -90,18 +94,28 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
         """Write boiler setpoint override (FC 06 on register 00041)."""
         if not self.write_enabled:
             raise HomeAssistantError(
-                "Write access is locked; turn on the Heizomat setpoint write-enable switch first"
+                translation_domain=DOMAIN,
+                translation_key="write_locked",
             )
         target = int(round(value))
         if not (MIN_BOILER_SETPOINT <= target <= MAX_BOILER_SETPOINT):
-            raise HomeAssistantError(
-                f"Boiler setpoint {target} out of valid range "
-                f"{MIN_BOILER_SETPOINT}..{MAX_BOILER_SETPOINT} degC"
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="setpoint_out_of_range",
+                translation_placeholders={
+                    "value": str(target),
+                    "min": str(MIN_BOILER_SETPOINT),
+                    "max": str(MAX_BOILER_SETPOINT),
+                },
             )
         try:
             await self.client.async_write_single_register(REG_WRITE_BOILER_SETPOINT, target)
         except (HeizomatConnectionError, HeizomatModbusException) as err:
-            raise HomeAssistantError(f"Modbus write failed: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
         self.desired_setpoint = None if target == 0 else target
         await self.async_request_refresh()

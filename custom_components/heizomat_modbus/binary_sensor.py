@@ -19,6 +19,8 @@ from . import HeizomatConfigEntry
 from .decoder import HeizomatData
 from .entity import HeizomatEntity
 
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class HeizomatBinarySensorDescription(BinarySensorEntityDescription):
