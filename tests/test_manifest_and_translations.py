@@ -40,7 +40,7 @@ class TestManifestAndTranslations(unittest.TestCase):
         self.assertEqual(keys[:2], ["domain", "name"])
         self.assertEqual(keys[2:], sorted(keys[2:]))
         self.assertEqual(manifest["domain"], "heizomat_modbus")
-        self.assertEqual(manifest["version"], "1.3.1")
+        self.assertEqual(manifest["version"], "1.3.2")
         self.assertEqual(manifest["categories"], ["climate.thermostats_heating"])
         self.assertEqual(manifest["connectivity"], ["modbus"])
         self.assertTrue(manifest["config_flow"])
