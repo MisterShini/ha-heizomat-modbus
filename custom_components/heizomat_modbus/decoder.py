@@ -53,7 +53,7 @@ def decode_numeric(
 
 
 def decode_bitfield(register: int, raw: int) -> list[str]:
-    """Decode set bits of a TP20 bitfield register into human-readable German messages."""
+    """Decode set bits of a TP20 bitfield register into human-readable messages."""
     if raw <= 0:
         return []
     bit_map = BITFIELD_REGISTERS.get(register, {})
@@ -63,9 +63,9 @@ def decode_bitfield(register: int, raw: int) -> list[str]:
             label = bit_map.get(bit)
             if label is None:
                 if register == 34:
-                    label = f"Rauchgasgebläse 2 Bit {bit}"
+                    label = f"Exhaust fan 2 bit {bit}"
                 else:
-                    label = f"Register {register} Bit {bit}"
+                    label = f"Register {register} bit {bit}"
             messages.append(label)
     return messages
 
@@ -147,7 +147,7 @@ def decode_snapshot(
 
     all_messages: list[str] = [*errors, *faults, *ack_warnings, *warnings, *fan_warnings]
     if raw.get(9) == 100 and not faults and not errors:
-        all_messages.append("Betriebszustand: Störung (Code 100)")
+        all_messages.append("Operating state: fault (code 100)")
 
     active_regs: list[str] = []
     for reg in ALL_ALARM_REGISTERS:

@@ -62,7 +62,7 @@ async def async_main(host: str, port: int, slave: int) -> int:
             f"HK1={decoder.decode_numeric(raw.get(72), scale=0.1, signed=True, temp_sentinel=True)} degC, "
             f"DHW={decoder.decode_numeric(raw.get(78), scale=0.1, signed=True, temp_sentinel=True)} degC"
         )
-        print(f"Problem active:  {data.has_problem} | Messages: {data.all_active_messages or ['Keine']}")
+        print(f"Problem active:  {data.has_problem} | Messages: {data.all_active_messages or ['None']}")
         return 0
     finally:
         await client.async_close()

@@ -40,7 +40,7 @@ class TestManifestAndTranslations(unittest.TestCase):
         self.assertEqual(keys[:2], ["domain", "name"])
         self.assertEqual(keys[2:], sorted(keys[2:]))
         self.assertEqual(manifest["domain"], "heizomat_modbus")
-        self.assertEqual(manifest["version"], "1.3.0")
+        self.assertEqual(manifest["version"], "1.3.1")
         self.assertEqual(manifest["categories"], ["climate.thermostats_heating"])
         self.assertEqual(manifest["connectivity"], ["modbus"])
         self.assertTrue(manifest["config_flow"])
@@ -125,6 +125,7 @@ class TestManifestAndTranslations(unittest.TestCase):
         forbidden = re.compile(r"[\u2013\u2014\u2026\u00b7\U0001F300-\U0001FAFF\u2600-\u27BF]")
         targets = [
             REPO_ROOT / "README.md",
+            REPO_ROOT / "README.de.md",
             COMP_DIR / "strings.json",
             COMP_DIR / "translations" / "de.json",
             COMP_DIR / "translations" / "en.json",

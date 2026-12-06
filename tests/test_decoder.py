@@ -30,46 +30,46 @@ class TestDecoder(unittest.TestCase):
 
     def test_bitfield_decoding_all_registers(self) -> None:
         # Door switch in register 2 bit 0 (live observed on door open)
-        self.assertEqual(decoder.decode_bitfield(2, 1), ["Türschalter"])
+        self.assertEqual(decoder.decode_bitfield(2, 1), ["Door switch open"])
         # Error 1: bit 0 + bit 13
         self.assertEqual(
             decoder.decode_bitfield(0, (1 << 0) | (1 << 13)),
-            ["Motorschutz Fräser", "Sicherheitsthermostat"],
+            ["Motor protection: agitator / cutter", "Safety thermostat tripped"],
         )
-        # Error 2: bit 3 (Nicht gezuendet) + bit 10 (Restsauerstoff zu niedrig)
+        # Error 2: bit 3 (Ignition failed) + bit 10 (Residual oxygen too low)
         self.assertEqual(
             decoder.decode_bitfield(1, (1 << 3) | (1 << 10)),
-            ["Nicht gezündet", "Restsauerstoff zu niedrig"],
+            ["Ignition failed", "Residual oxygen too low"],
         )
-        # Error 3: bit 10 (Bunker leer)
-        self.assertEqual(decoder.decode_bitfield(31, 1 << 10), ["Bunker leer"])
-        # Warnungen 2: bit 0 + bit 14 + bit 15
+        # Error 3: bit 10 (Fuel bunker empty)
+        self.assertEqual(decoder.decode_bitfield(31, 1 << 10), ["Fuel bunker empty"])
+        # Warnings 2: bit 0 + bit 14 + bit 15
         self.assertEqual(
             decoder.decode_bitfield(32, (1 << 0) | (1 << 14) | (1 << 15)),
-            ["Pufferfühler 1 prüfen", "Außenfühler prüfen", "Boilerfühler prüfen"],
+            ["Check buffer sensor 1", "Check outside sensor", "Check DHW boiler sensor"],
         )
-        # Warnungen 3: bit 11 (Lambdaheizung ein)
-        self.assertEqual(decoder.decode_bitfield(33, 1 << 11), ["Lambdaheizung ein"])
-        # Geblaese RGG 2 unknown/reserved register 34 fallback
-        self.assertEqual(decoder.decode_bitfield(34, 1 << 2), ["Rauchgasgebläse 2 Bit 2"])
+        # Warnings 3: bit 11 (Lambda probe heater active)
+        self.assertEqual(decoder.decode_bitfield(33, 1 << 11), ["Lambda probe heater active"])
+        # Exhaust fan 2 unknown/reserved register 34 fallback
+        self.assertEqual(decoder.decode_bitfield(34, 1 << 2), ["Exhaust fan 2 bit 2"])
         # Undocumented bit fallback
-        self.assertEqual(decoder.decode_bitfield(0, 1 << 1), ["Register 0 Bit 1"])
+        self.assertEqual(decoder.decode_bitfield(0, 1 << 1), ["Register 0 bit 1"])
 
     def test_snapshot_flags(self) -> None:
         raw = {
             0: 0,
             1: 0,
-            2: 1,  # Türschalter
+            2: 1,  # Door switch open
             3: 0,
             4: 0,
             5: 0,
             6: 0,
             7: 0,
-            8: 2,  # Zündbetrieb
-            9: 100,  # Störung
-            31: 1 << 10,  # Bunker leer
+            8: 2,  # Auto ignition
+            9: 100,  # Fault
+            31: 1 << 10,  # Fuel bunker empty
             32: 0,
-            33: 1 << 4,  # Abgastemperatur zu niedrig
+            33: 1 << 4,  # Flue gas temperature too low
             51: 3,
             63: 1,
         }
@@ -84,8 +84,8 @@ class TestDecoder(unittest.TestCase):
         self.assertFalse(snap.burner_active)
         self.assertTrue(snap.buffer_charging)
         self.assertEqual(snap.buffer_sensor_count, 3)
-        self.assertIn("Türschalter", snap.faults)
-        self.assertIn("Bunker leer", snap.errors)
+        self.assertIn("Door switch open", snap.faults)
+        self.assertIn("Fuel bunker empty", snap.errors)
         self.assertIn("r2=1", snap.active_alarm_registers)
         self.assertIn("r31=1024", snap.active_alarm_registers)
         self.assertIn("r9=100", snap.active_alarm_registers)

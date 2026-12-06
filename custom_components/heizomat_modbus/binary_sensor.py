@@ -40,7 +40,7 @@ BINARY_SENSORS: tuple[HeizomatBinarySensorDescription, ...] = (
         attrs_fn=lambda d: {
             "active_messages": d.all_active_messages,
             "active_registers": (
-                ", ".join(d.active_alarm_registers) if d.active_alarm_registers else "keine"
+                ", ".join(d.active_alarm_registers) if d.active_alarm_registers else "none"
             ),
             "error_count": len(d.errors),
             "fault_count": len(d.faults),
