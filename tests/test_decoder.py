@@ -14,7 +14,9 @@ class TestDecoder(unittest.TestCase):
         self.assertEqual(decoder.to_signed_16(65411), -125)
         self.assertEqual(decoder.decode_numeric(65411, scale=0.1, signed=True), -12.5)
         self.assertEqual(decoder.decode_numeric(65521, scale=0.1, signed=True), -1.5)
-        self.assertEqual(decoder.decode_numeric(739, scale=0.1, signed=True, temp_sentinel=True), 73.9)
+        self.assertEqual(
+            decoder.decode_numeric(739, scale=0.1, signed=True, temp_sentinel=True), 73.9
+        )
         self.assertEqual(decoder.decode_numeric(134, scale=0.01), 1.34)
         self.assertEqual(decoder.decode_numeric(83, scale=1.0), 83)
 
@@ -22,7 +24,9 @@ class TestDecoder(unittest.TestCase):
         self.assertIsNone(decoder.decode_numeric(399, scale=1.0, signed=True, temp_sentinel=True))
         self.assertIsNone(decoder.decode_numeric(3999, scale=0.1, signed=True, temp_sentinel=True))
         # Draft/O2/power without temp_sentinel must keep numeric value
-        self.assertEqual(decoder.decode_numeric(399, scale=1.0, signed=False, temp_sentinel=False), 399)
+        self.assertEqual(
+            decoder.decode_numeric(399, scale=1.0, signed=False, temp_sentinel=False), 399
+        )
 
     def test_bitfield_decoding_all_registers(self) -> None:
         # Door switch in register 2 bit 0 (live observed on door open)

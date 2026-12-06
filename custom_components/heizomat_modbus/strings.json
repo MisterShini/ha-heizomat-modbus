@@ -15,16 +15,12 @@
             "name": "Advanced settings (rarely needed)",
             "description": "For standard Heizomat setups you can keep all default values.",
             "data": {
-              "name": "Display name",
               "port": "Network port (0 = auto)",
-              "slave": "Device bus ID (default: 1)",
-              "scan_interval": "Refresh interval (seconds)"
+              "slave": "Device bus ID (default: 1)"
             },
             "data_description": {
-              "name": "Name shown for the heating device and its sensors in Home Assistant.",
               "port": "0 checks both direct connection (502) and the Heizomat IXRouter3 gateway (2701) automatically.",
-              "slave": "Internal controller ID (1-247). Keep 1 unless multiple boilers share the same converter.",
-              "scan_interval": "How often fresh values are read from the boiler (2-300 s, default 15 s)."
+              "slave": "Internal controller ID (1-247). Keep 1 unless multiple boilers share the same converter."
             }
           }
         }
@@ -66,7 +62,6 @@
     "abort": {
       "already_configured": "This Heizomat boiler is already connected.",
       "not_heizomat": "The discovered network device is not a Heizomat Heizocontrol TP20 controller.",
-      "unique_id_mismatch": "The updated address belongs to a different device than originally configured.",
       "unknown": "An unexpected error occurred."
     }
   },
@@ -74,13 +69,11 @@
     "step": {
       "init": {
         "title": "Heizomat Options",
-        "description": "Adjust how often values are read. Write access for the target boiler temperature can be switched on or off anytime directly on the device page.",
+        "description": "Configure how boiler target temperature overrides behave after a boiler restart. Write access itself can be switched on or off anytime directly on the device page.",
         "data": {
-          "scan_interval": "Refresh interval (seconds)",
           "reapply_setpoint": "Keep target temperature after a boiler restart"
         },
         "data_description": {
-          "scan_interval": "Time between two readings (2-300 s, default 15 s).",
           "reapply_setpoint": "The boiler resets remote target temperatures on restart or power loss. When enabled and unlocked, Home Assistant sends your chosen value again automatically."
         }
       }

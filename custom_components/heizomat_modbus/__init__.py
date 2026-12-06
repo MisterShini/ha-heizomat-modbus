@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL, Platform
+from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 
 from .const import (
@@ -14,10 +13,10 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_SLAVE,
 )
-from .coordinator import HeizomatDataUpdateCoordinator
+from .coordinator import HeizomatConfigEntry, HeizomatDataUpdateCoordinator
 from .modbus_client import HeizomatModbusClient
 
-type HeizomatConfigEntry = ConfigEntry[HeizomatDataUpdateCoordinator]
+__all__ = ["HeizomatConfigEntry", "async_setup_entry", "async_unload_entry"]
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -36,7 +35,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> 
     host = entry.data[CONF_HOST]
     port = int(entry.data.get(CONF_PORT, DEFAULT_PORT))
     slave = int(entry.data.get(CONF_SLAVE, DEFAULT_SLAVE))
-    scan_interval = int(entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
     write_enabled = bool(entry.options.get(CONF_ENABLE_WRITE, False))
     reapply_setpoint = bool(entry.options.get(CONF_REAPPLY_SETPOINT, False))
 
@@ -45,7 +43,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeizomatConfigEntry) -> 
         hass,
         entry,
         client,
-        scan_interval=scan_interval,
+        scan_interval=DEFAULT_SCAN_INTERVAL,
         write_enabled=write_enabled,
         reapply_setpoint=reapply_setpoint,
     )

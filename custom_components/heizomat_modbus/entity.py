@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DEFAULT_NAME, DOMAIN
-from .coordinator import HeizomatDataUpdateCoordinator
+from .coordinator import HeizomatConfigEntry, HeizomatDataUpdateCoordinator
 
 
 class HeizomatEntity(CoordinatorEntity[HeizomatDataUpdateCoordinator]):
@@ -19,7 +18,7 @@ class HeizomatEntity(CoordinatorEntity[HeizomatDataUpdateCoordinator]):
     def __init__(
         self,
         coordinator: HeizomatDataUpdateCoordinator,
-        entry: ConfigEntry,
+        entry: HeizomatConfigEntry,
         unique_suffix: str,
     ) -> None:
         super().__init__(coordinator)
@@ -31,5 +30,4 @@ class HeizomatEntity(CoordinatorEntity[HeizomatDataUpdateCoordinator]):
             name=entry.data.get(CONF_NAME, DEFAULT_NAME),
             manufacturer="Heizomat",
             model="Heizocontrol TP20",
-            sw_version="Modbus TCP (TP20)",
         )

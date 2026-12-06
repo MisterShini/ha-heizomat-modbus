@@ -1,6 +1,10 @@
 # Heizomat Heizung (Heizocontrol TP20) für Home Assistant
 
+<!-- ha-marketplace:exclude-start -->
 [![Validation](https://github.com/MisterShini/ha-heizomat-modbus/actions/workflows/validate.yaml/badge.svg)](https://github.com/MisterShini/ha-heizomat-modbus/actions/workflows/validate.yaml)
+<!-- ha-marketplace:exclude-end -->
+
+![Heizomat Icon](custom_components/heizomat_modbus/brand/icon.png)
 
 Lokale Integration für **Heizomat Hackschnitzel- und Biomasseheizungen** mit **Heizocontrol TP20**-Steuerung. Alle Messwerte bleiben direkt im eigenen Netzwerk, ohne Cloud und ohne laufende Zusatzkosten.
 
@@ -24,7 +28,7 @@ Nach der Einrichtung arbeitet die Integration im reinen Lesemodus. An deiner Hei
 | **Steuerung** | Heizomat Heizocontrol TP20 | Offizielle Schnittstelle TP20 Modbus (`PM-88-020-00044 V02 02/2024`, Firmware `HZC-TP20-PLC-HZG-01-2A-02-01-01`). |
 | **Direkter Netzwerkanschluss** | Ja (Port `502`) | Heizung direkt oder per Routing im Heimnetz (Werk-IP der TP20 ist standardmäßig `192.168.250.101`). |
 | **Heizomat Gateway (IXRouter3)** | Ja (Port `2701`) | Wird bei Port `0` (Automatik) selbstständig erkannt. |
-| **Home Assistant** | `2024.12.0` oder neuer | Getestet unter Home Assistant Core `2026.11`. |
+| **Home Assistant** | `2026.3.0` oder neuer | Getestet unter Home Assistant Core `2026.12`. |
 
 > **Hinweis für getrennte Netzwerke (IoT-VLAN):** Hängt die Heizung in einem eigenen Subnetz oder VLAN, funktioniert die automatische Netzsuche nicht über Netzgrenzen hinweg. Trage dann beim Einrichten direkt die IP-Adresse der Heizung ein.
 
@@ -43,17 +47,15 @@ Nach der Einrichtung arbeitet die Integration im reinen Lesemodus. An deiner Hei
 1. Unter **Einstellungen > Geräte & Dienste > Integration hinzufügen** nach **Heizomat Heizung** suchen. (Erkennt Home Assistant die Heizung per DHCP im selben Netz, erscheint sie direkt dort zur Bestätigung.)
 2. Trage die **IP-Adresse** deiner Heizung ein und bestätige mit **Absenden**.
    * Hängt die Heizung im selben Subnetz wie Home Assistant, kannst du das Feld auch leer lassen, um automatisch danach zu suchen.
-   * Port (`502` direkt oder `2701` über IXRouter3), Geräte-ID (`1`) und Abfrageintervall (`15 Sekunden`) passen im Standardfall automatisch.
+   * Port (`502` direkt oder `2701` über IXRouter3) und Geräte-ID (`1`) passen im Standardfall automatisch. Das Abfrageintervall beträgt standardmäßig `15 Sekunden` (und kann bei Bedarf über das Home-Assistant-Systemmenü bzw. `homeassistant.update_entity` gesteuert werden).
 
 <details>
 <summary>Erweiterte Einstellungen (nur für Sonderfälle)</summary>
 
 | Feld | Standard | Bedeutung |
 | :--- | :---: | :--- |
-| **Anzeigename** | `Heizomat` | Frei wählbarer Name für Gerät und Sensoren. |
 | **Netzwerk-Port** | `0` (Auto) | `0` prüft automatisch Port `502` (Direkt) und `2701` (IXRouter3-Gateway). |
 | **Geräte-ID am Bus (Slave)** | `1` | Interne Bus-Adresse der Steuerung. Bei Heizomat immer `1`, außer mehrere Kessel teilen sich einen gemeinsamen Umsetzer. |
-| **Abfrageintervall (Sekunden)** | `15` | Abstand zwischen zwei Abfragen. Die Steuerung erneuert ihre Werte intern alle 2 Sekunden. |
 
 </details>
 
@@ -146,7 +148,7 @@ actions:
 * **Tests & Live-Abgleich (rein lesend):**
   ```bash
   python -m unittest discover -s tests -v
-  python scripts/verify_live.py --host 192.168.20.56 --port 502 --slave 1
+  python scripts/verify_live.py --host <HEIZOMAT_IP> --port 502 --slave 1
   ```
 
 </details>

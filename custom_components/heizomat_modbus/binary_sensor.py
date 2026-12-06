@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import HeizomatConfigEntry
+from .coordinator import HeizomatDataUpdateCoordinator
 from .decoder import HeizomatData
 from .entity import HeizomatEntity
 
@@ -129,7 +130,7 @@ class HeizomatBinarySensor(HeizomatEntity, BinarySensorEntity):
 
     def __init__(
         self,
-        coordinator,
+        coordinator: HeizomatDataUpdateCoordinator,
         entry: HeizomatConfigEntry,
         description: HeizomatBinarySensorDescription,
     ) -> None:

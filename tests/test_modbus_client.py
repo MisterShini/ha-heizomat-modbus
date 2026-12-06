@@ -158,7 +158,7 @@ class TestModbusClient(unittest.IsolatedAsyncioTestCase):
         tp20_server = MockTP20Server(_sample_tp20_registers(omit={29, 34}))
         tp20_port = await tp20_server.start()
 
-        # Simulate a non-TP20 Modbus server (like a wallbox returning 0s on all registers including r18/r40)
+        # Simulate a non-TP20 Modbus server (like a wallbox returning 0s on all registers)
         foreign_regs = {addr: 0 for addr in range(300)}
         foreign_server = MockTP20Server(foreign_regs)
         foreign_port = await foreign_server.start()

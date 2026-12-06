@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import logging
-import socket
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components.network import async_get_adapters
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT, CONF_SCAN_INTERVAL
+from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .const import (
@@ -21,13 +20,11 @@ from .const import (
     CONF_SLAVE,
     DEFAULT_NAME,
     DEFAULT_PORT,
-    DEFAULT_SCAN_INTERVAL,
     DEFAULT_SLAVE,
     DISCOVERY_PORTS,
     DOMAIN,
-    MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
 )
+from .coordinator import HeizomatConfigEntry
 from .discovery import DiscoveredHeizomat, async_scan_hosts, candidate_hosts_from_ips
 from .modbus_client import (
     HeizomatConnectionError,
@@ -78,13 +75,8 @@ async def _collect_local_ipv4s(hass: HomeAssistant) -> list[str]:
                 if addr:
                     ips.append(addr)
     except Exception:
-        _LOGGER.debug("Failed reading HA network adapters, falling back to socket IP", exc_info=True)
+        _LOGGER.debug("Failed reading HA network adapters", exc_info=True)
 
-    if not ips:
-        try:
-            ips.append(socket.gethostbyname(socket.gethostname()))
-        except OSError:
-            pass
     return ips
 
 
@@ -97,9 +89,7 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovered: dict[str, DiscoveredHeizomat] = {}
         self._dhcp_target: tuple[str, int, dict[str, int | float | None]] | None = None
         self._pending_opts: dict[str, Any] = {
-            CONF_NAME: DEFAULT_NAME,
             CONF_SLAVE: DEFAULT_SLAVE,
-            CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL,
         }
 
     def _configured_hosts(self) -> set[str]:
@@ -116,6 +106,13 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
         ip = discovery_info.ip
         if not ip:
             return self.async_abort(reason="not_heizomat")
+
+        if discovery_info.macaddress:
+            _LOGGER.debug(
+                "Probing DHCP-discovered Heizomat candidate %s (MAC %s)",
+                ip,
+                format_mac(discovery_info.macaddress),
+            )
 
         # Skip quickly if this IP is already configured
         if ip in self._configured_hosts():
@@ -145,13 +142,11 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title=f"{DEFAULT_NAME} ({ip})",
                 data={
-                    CONF_NAME: DEFAULT_NAME,
                     CONF_HOST: ip,
                     CONF_PORT: port,
                     CONF_SLAVE: DEFAULT_SLAVE,
                 },
                 options={
-                    CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL,
                     CONF_ENABLE_WRITE: False,
                     CONF_REAPPLY_SETPOINT: False,
                 },
@@ -175,18 +170,12 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             adv = user_input.get(CONF_ADVANCED) or {}
             host = str(user_input.get(CONF_HOST) or "").strip()
-            name = str(adv.get(CONF_NAME, user_input.get(CONF_NAME, DEFAULT_NAME))).strip() or DEFAULT_NAME
             raw_port = adv.get(CONF_PORT, user_input.get(CONF_PORT, 0))
             port = int(raw_port if raw_port is not None else 0)
             slave = int(adv.get(CONF_SLAVE, user_input.get(CONF_SLAVE, DEFAULT_SLAVE)))
-            scan_interval = int(
-                adv.get(CONF_SCAN_INTERVAL, user_input.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
-            )
 
             self._pending_opts = {
-                CONF_NAME: name,
                 CONF_SLAVE: slave,
-                CONF_SCAN_INTERVAL: scan_interval,
             }
 
             if not host:
@@ -214,15 +203,13 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
                     await self.async_set_unique_id(f"{host}:{matched_port}:{slave}")
                     self._abort_if_unique_id_configured()
                     return self.async_create_entry(
-                        title=f"{name} ({host})",
+                        title=f"{DEFAULT_NAME} ({host})",
                         data={
-                            CONF_NAME: name,
                             CONF_HOST: host,
                             CONF_PORT: matched_port,
                             CONF_SLAVE: slave,
                         },
                         options={
-                            CONF_SCAN_INTERVAL: scan_interval,
                             CONF_ENABLE_WRITE: bool(user_input.get(CONF_ENABLE_WRITE, False)),
                             CONF_REAPPLY_SETPOINT: False,
                         },
@@ -237,21 +224,11 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Schema(
                         {
                             vol.Optional(
-                                CONF_NAME, default=adv_defaults.get(CONF_NAME, DEFAULT_NAME)
-                            ): str,
-                            vol.Optional(
                                 CONF_PORT, default=adv_defaults.get(CONF_PORT, 0)
                             ): vol.All(vol.Coerce(int), vol.Range(min=0, max=65535)),
                             vol.Optional(
                                 CONF_SLAVE, default=adv_defaults.get(CONF_SLAVE, DEFAULT_SLAVE)
                             ): vol.All(vol.Coerce(int), vol.Range(min=1, max=247)),
-                            vol.Optional(
-                                CONF_SCAN_INTERVAL,
-                                default=adv_defaults.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                            ): vol.All(
-                                vol.Coerce(int),
-                                vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL),
-                            ),
                         }
                     ),
                     {"collapsed": True},
@@ -267,21 +244,17 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             key = user_input[CONF_SELECTED_DEVICE]
             device = self._discovered[key]
-            name = self._pending_opts.get(CONF_NAME, DEFAULT_NAME)
-            scan_interval = int(self._pending_opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL))
 
             await self.async_set_unique_id(f"{device.host}:{device.port}:{device.slave}")
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title=f"{name} ({device.host})",
+                title=f"{DEFAULT_NAME} ({device.host})",
                 data={
-                    CONF_NAME: name,
                     CONF_HOST: device.host,
                     CONF_PORT: device.port,
                     CONF_SLAVE: device.slave,
                 },
                 options={
-                    CONF_SCAN_INTERVAL: scan_interval,
                     CONF_ENABLE_WRITE: False,
                     CONF_REAPPLY_SETPOINT: False,
                 },
@@ -292,7 +265,7 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
             temp = dev.info.get("boiler_temp")
             temp_str = f"{temp:.1f} °C" if isinstance(temp, float) else "-- °C"
             via = "IXRouter3" if dev.via_gateway else "Modbus TCP"
-            choices[key] = f"{dev.host}:{dev.port} ({via}, Kessel {temp_str})"
+            choices[key] = f"{dev.host}:{dev.port} ({via}, {temp_str})"
 
         schema = vol.Schema({vol.Required(CONF_SELECTED_DEVICE): vol.In(choices)})
         return self.async_show_form(step_id="pick_device", data_schema=schema)
@@ -316,10 +289,22 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
                 _LOGGER.exception("Unexpected error during Heizomat reconfigure")
                 errors["base"] = "unknown"
             else:
-                await self.async_set_unique_id(f"{host}:{matched_port}:{slave}")
-                self._abort_if_unique_id_mismatch()
+                target_id = f"{host}:{matched_port}:{slave}"
+                for existing in self._async_current_entries():
+                    if existing.entry_id == entry.entry_id:
+                        continue
+                    existing_target = (
+                        f"{existing.data.get(CONF_HOST)}:"
+                        f"{existing.data.get(CONF_PORT, DEFAULT_PORT)}:"
+                        f"{existing.data.get(CONF_SLAVE, DEFAULT_SLAVE)}"
+                    )
+                    if existing.unique_id == target_id or existing_target == target_id:
+                        return self.async_abort(reason="already_configured")
+
+                display_name = str(entry.data.get(CONF_NAME, DEFAULT_NAME))
                 return self.async_update_reload_and_abort(
                     entry,
+                    title=f"{display_name} ({host})",
                     data_updates={
                         CONF_HOST: host,
                         CONF_PORT: matched_port,
@@ -348,7 +333,9 @@ class HeizomatConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class HeizomatOptionsFlow(OptionsFlow):
-    """Handle options flow for polling interval and volatile setpoint reapply."""
+    """Handle options flow for volatile setpoint reapply."""
+
+    config_entry: HeizomatConfigEntry
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -357,7 +344,6 @@ class HeizomatOptionsFlow(OptionsFlow):
             return self.async_create_entry(
                 title="",
                 data={
-                    CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
                     CONF_ENABLE_WRITE: bool(
                         self.config_entry.options.get(CONF_ENABLE_WRITE, False)
                     ),
@@ -368,12 +354,6 @@ class HeizomatOptionsFlow(OptionsFlow):
         opts = self.config_entry.options
         schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_SCAN_INTERVAL,
-                    default=opts.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                ): vol.All(
-                    vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
-                ),
                 vol.Required(
                     CONF_REAPPLY_SETPOINT,
                     default=opts.get(CONF_REAPPLY_SETPOINT, False),

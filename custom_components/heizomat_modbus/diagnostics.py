@@ -25,11 +25,15 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics for a Heizomat TP20 config entry."""
     coordinator = entry.runtime_data
     data = coordinator.data
+    host = entry.data.get(CONF_HOST)
+    title = entry.title
+    if isinstance(host, str) and host:
+        title = title.replace(host, "**REDACTED**")
 
     return {
         "entry": {
             "entry_id": entry.entry_id,
-            "title": entry.title,
+            "title": title,
             "data": async_redact_data(dict(entry.data), TO_REDACT),
             "options": dict(entry.options),
             "write_enabled": coordinator.write_enabled,
@@ -41,7 +45,9 @@ async def async_get_config_entry_diagnostics(
         },
         "detected_modules": {
             "buffer_sensor_count": data.buffer_sensor_count,
-            "heating_circuits": [idx for idx, reg in enumerate((72, 73, 74), 1) if _connected(data.raw, reg)],
+            "heating_circuits": [
+                idx for idx, reg in enumerate((72, 73, 74), 1) if _connected(data.raw, reg)
+            ],
             "dhw_connected": _connected(data.raw, 78),
             "outside_sensor_connected": _connected(data.raw, 70),
             "solar_connected": any(_connected(data.raw, r) for r in (81, 82, 83, 84)),

@@ -12,6 +12,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import HeizomatConfigEntry
 from .const import REG_WRITE_BOILER_SETPOINT
+from .coordinator import HeizomatDataUpdateCoordinator
 from .entity import HeizomatEntity
 
 PARALLEL_UPDATES = 0
@@ -40,7 +41,11 @@ class HeizomatWriteEnableSwitch(HeizomatEntity, SwitchEntity, RestoreEntity):
 
     entity_description = WRITE_ENABLE_DESCRIPTION
 
-    def __init__(self, coordinator, entry: HeizomatConfigEntry) -> None:
+    def __init__(
+        self,
+        coordinator: HeizomatDataUpdateCoordinator,
+        entry: HeizomatConfigEntry,
+    ) -> None:
         super().__init__(coordinator, entry, WRITE_ENABLE_DESCRIPTION.key)
 
     async def async_added_to_hass(self) -> None:
@@ -56,15 +61,7 @@ class HeizomatWriteEnableSwitch(HeizomatEntity, SwitchEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        if self.is_on:
-            return {
-                "mode": "unlocked",
-                "hint": "0 °C = Automatik der Heizung, 1-95 °C = eigene Zieltemperatur",
-            }
-        return {
-            "mode": "read_only",
-            "hint": "Schreibschutz aktiv. Es werden keine Werte an die Heizung gesendet.",
-        }
+        return {"mode": "unlocked" if self.is_on else "read_only"}
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Unlock boiler setpoint number entity for Modbus FC 06 writes."""

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 from collections.abc import Iterable
 from dataclasses import dataclass
-import ipaddress
 
 from .const import DEFAULT_SLAVE, DEFAULT_TP20_IP, DISCOVERY_PORTS, IXROUTER_PORT
 from .modbus_client import (
@@ -27,7 +27,7 @@ class DiscoveredHeizomat:
 
 
 def candidate_hosts_from_ips(local_ips: Iterable[str]) -> list[str]:
-    """Build deduplicated candidate /24 host IPs from local interface addresses plus default TP20 IP."""
+    """Build deduplicated /24 host IPs from local interfaces plus default TP20 IP."""
     seen: set[str] = set()
     ordered: list[str] = []
 
@@ -60,12 +60,12 @@ async def _tcp_port_open(host: str, port: int, timeout: float) -> bool:
             asyncio.open_connection(host, port),
             timeout=timeout,
         )
-    except (OSError, asyncio.TimeoutError):
+    except (TimeoutError, OSError):
         return False
     writer.close()
     try:
         await asyncio.wait_for(writer.wait_closed(), timeout=0.5)
-    except (OSError, asyncio.TimeoutError):
+    except (TimeoutError, OSError):
         pass
     return True
 

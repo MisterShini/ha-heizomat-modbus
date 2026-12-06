@@ -20,6 +20,7 @@ from .const import (
     MIN_BOILER_SETPOINT,
     REG_WRITE_BOILER_SETPOINT,
 )
+from .coordinator import HeizomatDataUpdateCoordinator
 from .entity import HeizomatEntity
 
 PARALLEL_UPDATES = 1
@@ -53,7 +54,11 @@ class HeizomatBoilerSetpointNumber(HeizomatEntity, NumberEntity):
     entity_description = BOILER_SETPOINT_DESCRIPTION
     _attr_mode = NumberMode.BOX
 
-    def __init__(self, coordinator, entry: HeizomatConfigEntry) -> None:
+    def __init__(
+        self,
+        coordinator: HeizomatDataUpdateCoordinator,
+        entry: HeizomatConfigEntry,
+    ) -> None:
         super().__init__(coordinator, entry, BOILER_SETPOINT_DESCRIPTION.key)
 
     @property
@@ -77,7 +82,6 @@ class HeizomatBoilerSetpointNumber(HeizomatEntity, NumberEntity):
             "write_enabled": self.coordinator.write_enabled,
             "override_active": bool(raw_41),
             "effective_boiler_setpoint": self.coordinator.data.raw.get(40),
-            "hint": "0 °C = Automatik der Heizung (keine Vorgabe), 1-95 °C = Wunsch-Kesseltemperatur",
         }
 
     async def async_set_native_value(self, value: float) -> None:

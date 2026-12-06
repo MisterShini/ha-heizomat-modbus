@@ -8,6 +8,8 @@ on:
     - cron: "0 4 * * 1"
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   hassfest:
     runs-on: ubuntu-latest
@@ -24,11 +26,19 @@ jobs:
         with:
           category: integration
 
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Run ruff check
+        run: uvx ruff check custom_components tests
+
   tests:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

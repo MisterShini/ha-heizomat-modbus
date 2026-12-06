@@ -32,6 +32,7 @@ from .const import (
     PARTICLE_MODE_MAP,
     UNKNOWN_ENUM_STATE,
 )
+from .coordinator import HeizomatDataUpdateCoordinator
 from .decoder import HeizomatData, decode_numeric
 from .entity import HeizomatEntity
 
@@ -100,7 +101,7 @@ def _is_particle_enabled(data: HeizomatData) -> bool:
 
 def _format_messages_state(messages: list[str]) -> str:
     if not messages:
-        return "Keine"
+        return "none"
     joined = ", ".join(messages)
     return joined if len(joined) <= 255 else f"{joined[:252]}..."
 
@@ -614,7 +615,7 @@ class HeizomatNumericSensor(HeizomatEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator,
+        coordinator: HeizomatDataUpdateCoordinator,
         entry: HeizomatConfigEntry,
         description: HeizomatNumericSensorDescription,
         *,
@@ -654,7 +655,7 @@ class HeizomatEnumSensor(HeizomatEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator,
+        coordinator: HeizomatDataUpdateCoordinator,
         entry: HeizomatConfigEntry,
         description: HeizomatEnumSensorDescription,
         *,
@@ -690,7 +691,7 @@ class HeizomatDiagnosticTextSensor(HeizomatEntity, SensorEntity):
 
     def __init__(
         self,
-        coordinator,
+        coordinator: HeizomatDataUpdateCoordinator,
         entry: HeizomatConfigEntry,
         description: HeizomatDiagnosticTextDescription,
     ) -> None:

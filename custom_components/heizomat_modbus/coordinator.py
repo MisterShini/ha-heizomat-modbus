@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
 import logging
+from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -25,16 +25,18 @@ from .modbus_client import (
 
 _LOGGER = logging.getLogger(__name__)
 
+type HeizomatConfigEntry = ConfigEntry[HeizomatDataUpdateCoordinator]
+
 
 class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
     """Coordinator polling all supported TP20 holding registers."""
 
-    config_entry: ConfigEntry
+    config_entry: HeizomatConfigEntry
 
     def __init__(
         self,
         hass: HomeAssistant,
-        config_entry: ConfigEntry,
+        config_entry: HeizomatConfigEntry,
         client: HeizomatModbusClient,
         *,
         scan_interval: int,
@@ -52,6 +54,7 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
         self.write_enabled = write_enabled
         self.reapply_setpoint = reapply_setpoint
         self.desired_setpoint: int | None = None
+        self._unavailable_logged = False
 
     def set_write_enabled(self, enabled: bool) -> None:
         """Enable or lock Modbus FC 06 writes live without reloading the integration."""
@@ -62,11 +65,27 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
         try:
             raw, unsupported = await self.client.async_read_all()
         except (HeizomatConnectionError, HeizomatModbusException) as err:
+            if not self._unavailable_logged:
+                _LOGGER.warning(
+                    "Heizomat boiler at %s:%s is unavailable: %s",
+                    self.client.host,
+                    self.client.port,
+                    err,
+                )
+                self._unavailable_logged = True
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="communication_error",
                 translation_placeholders={"error": str(err)},
             ) from err
+
+        if self._unavailable_logged:
+            _LOGGER.info(
+                "Heizomat boiler at %s:%s is back online",
+                self.client.host,
+                self.client.port,
+            )
+            self._unavailable_logged = False
 
         if (
             self.write_enabled
@@ -81,12 +100,16 @@ class HeizomatDataUpdateCoordinator(DataUpdateCoordinator[HeizomatData]):
                 )
                 raw[REG_WRITE_BOILER_SETPOINT] = self.desired_setpoint
                 _LOGGER.debug(
-                    "Re-applied volatile boiler setpoint %s degC to register %s after controller reset",
+                    "Re-applied volatile boiler setpoint %s degC to register %s after reset",
                     self.desired_setpoint,
                     REG_WRITE_BOILER_SETPOINT,
                 )
             except (HeizomatConnectionError, HeizomatModbusException) as err:
-                _LOGGER.debug("Deferred re-applying boiler setpoint %s: %s", self.desired_setpoint, err)
+                _LOGGER.debug(
+                    "Deferred re-applying boiler setpoint %s: %s",
+                    self.desired_setpoint,
+                    err,
+                )
 
         return decode_snapshot(raw, unsupported)
 

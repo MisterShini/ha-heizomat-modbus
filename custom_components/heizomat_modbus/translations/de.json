@@ -15,16 +15,12 @@
             "name": "Erweiterte Einstellungen (nur bei Sonderfällen nötig)",
             "description": "Für den Standardfall bleiben alle Werte unverändert.",
             "data": {
-              "name": "Anzeigename",
               "port": "Netzwerk-Port (0 = automatisch)",
-              "slave": "Geräte-ID am Bus (Standard: 1)",
-              "scan_interval": "Abfrageintervall (Sekunden)"
+              "slave": "Geräte-ID am Bus (Standard: 1)"
             },
             "data_description": {
-              "name": "Name des Geräts und seiner Sensoren in Home Assistant.",
               "port": "Bei 0 prüft Home Assistant automatisch Direktverbindung (502) und das Heizomat-Gateway IXRouter3 (2701).",
-              "slave": "Standard ist 1. Nur ändern, wenn mehrere Geräte über denselben Umsetzer laufen.",
-              "scan_interval": "Wie oft neue Werte von der Heizung gelesen werden (2-300 Sek., Standard 15 Sek.)."
+              "slave": "Standard ist 1. Nur ändern, wenn mehrere Geräte über denselben Umsetzer laufen."
             }
           }
         }
@@ -66,7 +62,6 @@
     "abort": {
       "already_configured": "Diese Heizomat Heizung ist bereits eingerichtet.",
       "not_heizomat": "Das erkannte Netzwerkgerät ist keine Heizomat Heizocontrol TP20 Steuerung.",
-      "unique_id_mismatch": "Die geänderte Adresse gehört zu einem anderen Gerät als ursprünglich eingerichtet.",
       "unknown": "Es ist ein unerwarteter Fehler aufgetreten."
     }
   },
@@ -74,13 +69,11 @@
     "step": {
       "init": {
         "title": "Heizomat Einstellungen",
-        "description": "Abfrageintervall festlegen. Die Freigabe zum Ändern der Kesseltemperatur schaltest du jederzeit direkt auf der Geräteseite ein oder aus.",
+        "description": "Verhalten der Zieltemperatur nach einem Neustart der Heizung festlegen. Die Freigabe zum Ändern der Kesseltemperatur schaltest du jederzeit direkt auf der Geräteseite ein oder aus.",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)",
           "reapply_setpoint": "Zieltemperatur nach Neustart der Heizung beibehalten"
         },
         "data_description": {
-          "scan_interval": "Abstand zwischen zwei Abfragen (2-300 Sek., Standard 15 Sek.).",
           "reapply_setpoint": "Nach einem Neustart oder Stromausfall vergisst die Steuerung extern gesetzte Zieltemperaturen. Ist diese Option aktiv und der Schalter entsperrt, sendet Home Assistant den Wunschwert automatisch erneut."
         }
       }

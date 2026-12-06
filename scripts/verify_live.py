@@ -70,7 +70,7 @@ async def async_main(host: str, port: int, slave: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify Heizomat TP20 Modbus integration (read-only)")
-    parser.add_argument("--host", default="192.168.20.56", help="Boiler IP/host")
+    parser.add_argument("--host", default="192.168.250.101", help="Boiler IP/host")
     parser.add_argument("--port", type=int, default=502, help="Modbus TCP port")
     parser.add_argument("--slave", type=int, default=1, help="Modbus unit/slave ID")
     args = parser.parse_args()

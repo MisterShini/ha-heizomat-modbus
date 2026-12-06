@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import ast
 import json
-from pathlib import Path
 import re
 import struct
 import unittest
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COMP_DIR = REPO_ROOT / "custom_components" / "heizomat_modbus"
@@ -40,13 +40,17 @@ class TestManifestAndTranslations(unittest.TestCase):
         self.assertEqual(keys[:2], ["domain", "name"])
         self.assertEqual(keys[2:], sorted(keys[2:]))
         self.assertEqual(manifest["domain"], "heizomat_modbus")
-        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(manifest["version"], "1.3.0")
         self.assertEqual(manifest["categories"], ["climate.thermostats_heating"])
+        self.assertEqual(manifest["connectivity"], ["modbus"])
         self.assertTrue(manifest["config_flow"])
         self.assertTrue(isinstance(manifest.get("dhcp"), list) and len(manifest["dhcp"]) >= 3)
         self.assertEqual(manifest["iot_class"], "local_polling")
         self.assertEqual(manifest["integration_type"], "device")
         self.assertEqual(manifest["requirements"], [])
+
+        pyproject_txt = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{manifest["version"]}"', pyproject_txt)
 
     def test_brand_icons_present_and_valid_png(self) -> None:
         expected_sizes = {"icon.png": (256, 256), "icon@2x.png": (512, 512)}
@@ -73,7 +77,21 @@ class TestManifestAndTranslations(unittest.TestCase):
     def test_hacs_json(self) -> None:
         hacs = json.loads((REPO_ROOT / "hacs.json").read_text(encoding="utf-8"))
         self.assertIn("name", hacs)
-        self.assertTrue(hacs["render_readme"])
+        self.assertNotIn("render_readme", hacs)
+        min_ha = tuple(int(part) for part in str(hacs["homeassistant"]).split(".")[:3])
+        self.assertGreaterEqual(min_ha, (2026, 3, 0))
+
+    def test_no_blocking_socket_or_sw_version_spoof_or_leaked_host_in_diagnostics(self) -> None:
+        cf_src = (COMP_DIR / "config_flow.py").read_text(encoding="utf-8")
+        self.assertNotIn("gethostbyname", cf_src)
+        self.assertNotIn("import socket", cf_src)
+
+        entity_src = (COMP_DIR / "entity.py").read_text(encoding="utf-8")
+        self.assertNotIn("sw_version=", entity_src)
+
+        diag_src = (COMP_DIR / "diagnostics.py").read_text(encoding="utf-8")
+        self.assertIn("CONF_HOST", diag_src)
+        self.assertIn("**REDACTED**", diag_src)
 
     def test_icons_json_valid(self) -> None:
         icons = json.loads((COMP_DIR / "icons.json").read_text(encoding="utf-8"))
@@ -90,7 +108,12 @@ class TestManifestAndTranslations(unittest.TestCase):
 
         # Ensure exception translations match coordinator keys
         self.assertIn("exceptions", strings)
-        for exc_key in ("communication_error", "write_locked", "setpoint_out_of_range", "write_failed"):
+        for exc_key in (
+            "communication_error",
+            "write_locked",
+            "setpoint_out_of_range",
+            "write_failed",
+        ):
             self.assertIn(exc_key, strings["exceptions"])
 
         # Ensure coordinator uses translation_key rather than hardcoded English strings
@@ -112,10 +135,12 @@ class TestManifestAndTranslations(unittest.TestCase):
         for path in targets:
             txt = path.read_text(encoding="utf-8")
             match = forbidden.search(txt)
-            self.assertIsNone(
-                match,
-                f"Forbidden punctuation/emoji {match.group(0)!r} found in {path.name}" if match else "",
+            msg = (
+                f"Forbidden punctuation/emoji {match.group(0)!r} found in {path.name}"
+                if match
+                else ""
             )
+            self.assertIsNone(match, msg)
 
 
 if __name__ == "__main__":

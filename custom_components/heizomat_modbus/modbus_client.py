@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import struct
-from typing import Iterable
+from collections.abc import Iterable
 
 from .const import (
     DEFAULT_PORT,
@@ -107,7 +107,7 @@ class HeizomatModbusClient:
             try:
                 writer.close()
                 await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
-            except (OSError, asyncio.TimeoutError):
+            except (TimeoutError, OSError):
                 pass
 
     async def _ensure_connected(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
@@ -120,7 +120,7 @@ class HeizomatModbusClient:
                 asyncio.open_connection(self.host, self.port),
                 timeout=self.timeout,
             )
-        except (OSError, asyncio.TimeoutError) as err:
+        except (TimeoutError, OSError) as err:
             await self.async_close()
             raise HeizomatConnectionError(
                 f"Cannot connect to {self.host}:{self.port}: {err}"
@@ -156,7 +156,7 @@ class HeizomatModbusClient:
                         raise HeizomatConnectionError(
                             f"Transaction ID mismatch: expected {tid}, got {resp_tid}"
                         )
-                except (OSError, asyncio.IncompleteReadError, asyncio.TimeoutError) as err:
+                except (TimeoutError, OSError, asyncio.IncompleteReadError) as err:
                     last_err = err
                     await self.async_close()
                     if attempt == 0:
@@ -260,7 +260,8 @@ class HeizomatModbusClient:
             boiler_temp = round(r211_signed * 0.1, 1)
             if r11_raw != TEMP_SENTINEL_INT and abs(boiler_temp - r11_signed) > 2.5:
                 raise HeizomatConnectionError(
-                    f"Device at {self.host}:{self.port} r211={boiler_temp} disagrees with r11={r11_signed}"
+                    f"Device at {self.host}:{self.port} r211={boiler_temp} "
+                    f"disagrees with r11={r11_signed}"
                 )
 
         # TP20 leaves register 18 unmapped and must reject it with Illegal Data Address (0x02)
@@ -269,7 +270,8 @@ class HeizomatModbusClient:
         except HeizomatModbusException as err:
             if err.exception_code != _EXC_ILLEGAL_DATA_ADDRESS:
                 raise HeizomatConnectionError(
-                    f"Device at {self.host}:{self.port} returned unexpected gap exception {err.exception_code}"
+                    f"Device at {self.host}:{self.port} returned unexpected "
+                    f"gap exception {err.exception_code}"
                 ) from err
         else:
             raise HeizomatConnectionError(
